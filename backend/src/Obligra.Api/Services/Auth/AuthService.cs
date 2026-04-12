@@ -118,14 +118,9 @@ public sealed class AuthService(
 
     private async Task<string[]> ResolvePermissionsAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var roleNames = await dbContext.UserRoles
+        var permissions = await dbContext.UserRoles
             .Where(x => x.UserId == userId)
-            .Select(x => x.Role.Name)
-            .ToArrayAsync(cancellationToken);
-
-        var permissions = await dbContext.RolePermissions
-            .Where(x => roleNames.Contains(x.Role.Name))
-            .Select(x => x.Permission.Code)
+            .SelectMany(x => x.Role.RolePermissions.Select(rp => rp.Permission.Code))
             .Distinct()
             .ToArrayAsync(cancellationToken);
 

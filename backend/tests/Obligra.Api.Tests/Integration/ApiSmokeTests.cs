@@ -63,7 +63,8 @@ public sealed class ApiSmokeTests : IClassFixture<PostgresContainerFixture>
             Password = "Obligra!2026"
         });
 
-        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var loginResponseBody = await loginResponse.Content.ReadAsStringAsync();
+        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK, $"login response body: {loginResponseBody}");
         var auth = await loginResponse.Content.ReadFromJsonAsync<AuthResponse>();
         auth.Should().NotBeNull();
 
