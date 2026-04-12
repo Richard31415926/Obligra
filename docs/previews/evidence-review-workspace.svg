@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="Obligra evidence review workspace preview">
+  <rect width="1440" height="900" fill="#1a1325" />
+  <rect x="0" y="0" width="1440" height="88" fill="#241a36" />
+  <text x="30" y="55" fill="#f5f3ff" font-family="Segoe UI, sans-serif" font-size="30" font-weight="700">Evidence Review Workspace</text>
+  <text x="392" y="55" fill="#c4b5fd" font-family="Segoe UI, sans-serif" font-size="22">Pending submissions, decisions, and remediation notes</text>
+
+  <rect x="30" y="116" width="612" height="754" rx="12" fill="#2a1f3f" stroke="#4c2f70" />
+  <text x="54" y="154" fill="#ede9fe" font-family="Segoe UI, sans-serif" font-size="19" font-weight="600">Pending Queue</text>
+  <rect x="54" y="174" width="564" height="88" rx="10" fill="#372654" />
+  <rect x="54" y="272" width="564" height="88" rx="10" fill="#372654" />
+  <rect x="54" y="370" width="564" height="88" rx="10" fill="#372654" />
+  <text x="72" y="208" fill="#e9d5ff" font-family="Segoe UI, sans-serif" font-size="13">EVD-1283 • Quarterly security certification • Submitted 6h ago • Priority HIGH</text>
+  <text x="72" y="306" fill="#e9d5ff" font-family="Segoe UI, sans-serif" font-size="13">EVD-1278 • Monthly uptime SLA report • Submitted 1d ago • Priority MEDIUM</text>
+  <text x="72" y="404" fill="#e9d5ff" font-family="Segoe UI, sans-serif" font-size="13">EVD-1269 • Service credit claim review • Submitted 2d ago • Priority MEDIUM</text>
+
+  <rect x="664" y="116" width="746" height="420" rx="12" fill="#2a1f3f" stroke="#4c2f70" />
+  <text x="688" y="154" fill="#ede9fe" font-family="Segoe UI, sans-serif" font-size="19" font-weight="600">Decision Panel</text>
+  <text x="688" y="188" fill="#ddd6fe" font-family="Segoe UI, sans-serif" font-size="13">Context: OBG-CSA-2025-001 • Obligation: Quarterly security certification • Cycle: 2026-Q1</text>
+  <rect x="688" y="212" width="698" height="120" rx="8" fill="#372654" />
+  <text x="704" y="250" fill="#e9d5ff" font-family="Segoe UI, sans-serif" font-size="13">Submitted notes and attachment metadata shown here with direct links.</text>
+  <rect x="688" y="350" width="336" height="54" rx="8" fill="#15803d" />
+  <rect x="1050" y="350" width="336" height="54" rx="8" fill="#dc2626" />
+  <text x="800" y="384" fill="#f0fdf4" font-family="Segoe UI, sans-serif" font-size="15" font-weight="600">Approve</text>
+  <text x="1178" y="384" fill="#fef2f2" font-family="Segoe UI, sans-serif" font-size="15" font-weight="600">Reject</text>
+
+  <rect x="664" y="554" width="746" height="316" rx="12" fill="#2a1f3f" stroke="#4c2f70" />
+  <text x="688" y="592" fill="#ede9fe" font-family="Segoe UI, sans-serif" font-size="19" font-weight="600">Review History</text>
+  <text x="688" y="628" fill="#ddd6fe" font-family="Segoe UI, sans-serif" font-size="13">2026-04-06 • Rejected • Missing attestation appendix • Reviewer: Priya Nwosu</text>
+  <text x="688" y="656" fill="#ddd6fe" font-family="Segoe UI, sans-serif" font-size="13">2026-03-07 • Approved • Full evidence package accepted • Reviewer: Priya Nwosu</text>
+  <text x="688" y="684" fill="#ddd6fe" font-family="Segoe UI, sans-serif" font-size="13">2026-02-06 • Approved • No remediation required • Reviewer: Priya Nwosu</text>
+</svg>

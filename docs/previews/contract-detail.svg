@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="Obligra contract detail preview">
+  <rect width="1440" height="900" fill="#0f172a" />
+  <rect x="0" y="0" width="1440" height="84" fill="#111f35" />
+  <text x="32" y="52" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="30" font-weight="700">Contract Detail</text>
+  <text x="320" y="52" fill="#93c5fd" font-family="Segoe UI, sans-serif" font-size="24">OBG-CSA-2025-001 • Global Cloud Hosting and Support Agreement</text>
+
+  <rect x="28" y="108" width="680" height="236" rx="12" fill="#17263f" stroke="#355782" />
+  <text x="52" y="146" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="20" font-weight="600">Contract Summary</text>
+  <text x="52" y="180" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Counterparty: Nimbus Cloud Services</text>
+  <text x="52" y="208" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Effective: 2025-01-01   Expiration: 2027-12-31   Notice: 90 days</text>
+  <text x="52" y="236" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Risk Tier: HIGH   Status: ACTIVE   Auto-Renew: Yes</text>
+  <text x="52" y="270" fill="#93c5fd" font-family="Segoe UI, sans-serif" font-size="14">Summary: Enterprise hosting, support SLAs, and quarterly governance reviews.</text>
+
+  <rect x="732" y="108" width="680" height="236" rx="12" fill="#17263f" stroke="#355782" />
+  <text x="756" y="146" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="20" font-weight="600">Renewal and Breach Exposure</text>
+  <text x="756" y="182" fill="#fbbf24" font-family="Segoe UI, sans-serif" font-size="14">Notice window opens in 53 days</text>
+  <text x="756" y="210" fill="#f97316" font-family="Segoe UI, sans-serif" font-size="14">Open service credit events: 4</text>
+  <text x="756" y="238" fill="#f87171" font-family="Segoe UI, sans-serif" font-size="14">Breach exposure events: 2</text>
+
+  <rect x="28" y="368" width="1384" height="228" rx="12" fill="#17263f" stroke="#355782" />
+  <text x="52" y="406" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="20" font-weight="600">Linked Obligations</text>
+  <rect x="52" y="426" width="1336" height="46" rx="8" fill="#203654" />
+  <rect x="52" y="478" width="1336" height="46" rx="8" fill="#203654" />
+  <rect x="52" y="530" width="1336" height="46" rx="8" fill="#203654" />
+  <text x="68" y="455" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="13">Monthly uptime SLA report delivery • ACTIVE • Owner: Noah Sinclair • Due: 2026-04-12 • Requires Evidence</text>
+  <text x="68" y="507" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="13">Quarterly security certification • AT_RISK • Owner: Noah Sinclair • Due: 2026-04-05 • Dependency: Monthly SLA report</text>
+  <text x="68" y="559" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="13">Service credit claim review • IN_PROGRESS • Owner: Jonas Kim • Due: 2026-04-14 • Recurrence: Monthly</text>
+
+  <rect x="28" y="620" width="680" height="252" rx="12" fill="#17263f" stroke="#355782" />
+  <text x="52" y="658" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="20" font-weight="600">Timeline</text>
+  <text x="52" y="694" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="13">2026-03-28 • Evidence submitted for monthly SLA report</text>
+  <text x="52" y="722" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="13">2026-03-31 • Exception request approved (2-day extension)</text>
+  <text x="52" y="750" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="13">2026-04-02 • Service credit event linked to SLA downtime</text>
+
+  <rect x="732" y="620" width="680" height="252" rx="12" fill="#17263f" stroke="#355782" />
+  <text x="756" y="658" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="20" font-weight="600">Versions and Documents</text>
+  <text x="756" y="694" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="13">Version 3 (Current) • Updated service credit schedule</text>
+  <text x="756" y="722" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="13">Version 2 • Added data residency addendum</text>
+  <text x="756" y="750" fill="#93c5fd" font-family="Segoe UI, sans-serif" font-size="13">Documents: msa-nimbus-v1.pdf, sla-addendum.pdf</text>
+</svg>

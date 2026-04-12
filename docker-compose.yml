@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: obligra-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-obligra}
+      POSTGRES_USER: ${POSTGRES_USER:-obligra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-obligra_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - obligra_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-obligra} -d ${POSTGRES_DB:-obligra}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: obligra-redis
+    command: redis-server --save 60 1 --loglevel warning
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - obligra_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/src/Obligra.Api/Dockerfile
+    container_name: obligra-api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-obligra};Username=${POSTGRES_USER:-obligra};Password=${POSTGRES_PASSWORD:-obligra_dev_password}
+      ConnectionStrings__Redis: redis:6379
+      Cors__AllowedOrigins__0: http://localhost:${WEB_PORT:-3000}
+      Cors__AllowedOrigins__1: http://127.0.0.1:${WEB_PORT:-3000}
+      Jwt__Issuer: ${JWT_ISSUER:-obligra-api}
+      Jwt__Audience: ${JWT_AUDIENCE:-obligra-web}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-please-change-this-to-a-long-random-secret}
+      Seed__RunOnStartup: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8080}:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/apps/web/Dockerfile
+    container_name: obligra-web
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_BASE_URL: http://api:8080
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+volumes:
+  obligra_pg_data:
+  obligra_redis_data:

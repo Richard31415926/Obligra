@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "codex/**"]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: obligra_test
+          POSTGRES_USER: obligra
+          POSTGRES_PASSWORD: obligra
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U obligra -d obligra_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10 preview
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore backend
+        run: dotnet restore backend/src/Obligra.Api/Obligra.Api.csproj
+
+      - name: Build backend
+        run: dotnet build backend/src/Obligra.Api/Obligra.Api.csproj -c Release --no-restore
+
+      - name: Test backend
+        env:
+          ConnectionStrings__Postgres: Host=localhost;Port=5432;Database=obligra_test;Username=obligra;Password=obligra
+          ConnectionStrings__Redis: localhost:6379
+          Seed__RunOnStartup: true
+          Jwt__SigningKey: integration-test-signing-key-insecure-but-long
+        run: dotnet test backend/tests/Obligra.Api.Tests/Obligra.Api.Tests.csproj -c Release
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/apps/web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
+        run: npm run build

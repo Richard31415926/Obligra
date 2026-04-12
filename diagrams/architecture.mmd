@@ -1,0 +1,71 @@
+flowchart LR
+  subgraph Users[Enterprise Users]
+    U1[Platform Admin]
+    U2[Legal / Procurement Managers]
+    U3[Contract & Obligation Owners]
+    U4[Reviewers / Auditors]
+  end
+
+  subgraph Web[Next.js 16 Web App (React + TS)]
+    W1[Operations Workspace]
+    W2[Management/Oversight Console]
+    W3[TanStack Query + Table]
+    W4[Recharts Risk Visuals]
+    W5[JWT Auth Context]
+  end
+
+  subgraph API[ASP.NET Core Web API (.NET 10)]
+    A1[Auth + Refresh Tokens]
+    A2[Contracts Module]
+    A3[Obligation Workflow Engine]
+    A4[Evidence & Exception Workflow]
+    A5[Renewal + Risk Services]
+    A6[Notifications + Audit API]
+    A7[Validation + ProblemDetails Middleware]
+  end
+
+  subgraph Data[State & Data Layer]
+    D1[(PostgreSQL)]
+    D2[(Redis)]
+    D3[EF Core + Migrations]
+    D4[Serilog Structured Logs]
+  end
+
+  subgraph Ops[Delivery & DevEx]
+    O1[Docker Compose]
+    O2[CI: GitHub Actions]
+    O3[xUnit + Testcontainers]
+  end
+
+  U1 --> W2
+  U2 --> W2
+  U3 --> W1
+  U4 --> W1
+
+  W1 --> W3
+  W2 --> W3
+  W3 --> W5
+  W5 --> A1
+  W3 --> A2
+  W3 --> A3
+  W3 --> A4
+  W3 --> A5
+  W3 --> A6
+
+  A2 --> D3
+  A3 --> D3
+  A4 --> D3
+  A5 --> D3
+  A6 --> D3
+  A1 --> D3
+  D3 --> D1
+  API --> D2
+  API --> D4
+
+  O1 --> API
+  O1 --> Web
+  O1 --> D1
+  O1 --> D2
+  O2 --> O3
+  O2 --> API
+  O2 --> Web

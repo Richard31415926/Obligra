@@ -1,0 +1,44 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Logs
+*.log
+logs/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+.npm/
+.next/
+out/
+coverage/
+
+# .NET
+bin/
+obj/
+TestResults/
+*.nupkg
+
+# Docker
+*.pid
+
+# Build artifacts
+dist/
+artifacts/
+
+# Playwright
+playwright-report/
+test-results/

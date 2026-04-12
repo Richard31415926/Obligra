@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="Obligra management dashboard preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1324" />
+      <stop offset="100%" stop-color="#102a43" />
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)" />
+  <rect x="0" y="0" width="248" height="900" fill="#0f1f33" />
+  <text x="28" y="54" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700">Obligra</text>
+  <text x="28" y="90" fill="#93c5fd" font-family="Segoe UI, sans-serif" font-size="14">Oversight Console</text>
+
+  <rect x="280" y="36" width="1124" height="92" rx="16" fill="#122b45" stroke="#1f4e79" />
+  <text x="312" y="76" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700">Management Risk Dashboard</text>
+  <text x="312" y="106" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="15">Portfolio risk posture, renewal exposure, and SLA breach trend</text>
+
+  <rect x="280" y="158" width="258" height="132" rx="12" fill="#132f4c" stroke="#2a5b88" />
+  <rect x="560" y="158" width="258" height="132" rx="12" fill="#132f4c" stroke="#2a5b88" />
+  <rect x="840" y="158" width="258" height="132" rx="12" fill="#132f4c" stroke="#2a5b88" />
+  <rect x="1120" y="158" width="284" height="132" rx="12" fill="#132f4c" stroke="#2a5b88" />
+
+  <text x="304" y="196" fill="#9fbad6" font-family="Segoe UI, sans-serif" font-size="14">Overdue Obligations</text>
+  <text x="304" y="250" fill="#f87171" font-family="Segoe UI, sans-serif" font-size="42" font-weight="700">27</text>
+
+  <text x="584" y="196" fill="#9fbad6" font-family="Segoe UI, sans-serif" font-size="14">Evidence Backlog</text>
+  <text x="584" y="250" fill="#fbbf24" font-family="Segoe UI, sans-serif" font-size="42" font-weight="700">41</text>
+
+  <text x="864" y="196" fill="#9fbad6" font-family="Segoe UI, sans-serif" font-size="14">Renewals in Notice Window</text>
+  <text x="864" y="250" fill="#fb923c" font-family="Segoe UI, sans-serif" font-size="42" font-weight="700">12</text>
+
+  <text x="1144" y="196" fill="#9fbad6" font-family="Segoe UI, sans-serif" font-size="14">Satisfaction Rate</text>
+  <text x="1144" y="250" fill="#34d399" font-family="Segoe UI, sans-serif" font-size="42" font-weight="700">82.6%</text>
+
+  <rect x="280" y="320" width="760" height="250" rx="14" fill="#122b45" stroke="#1f4e79" />
+  <text x="308" y="356" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Breach and Service Credit Trend</text>
+  <polyline points="320,510 380,470 440,490 500,435 560,460 620,410 680,430 740,395 800,420 860,370 920,390 980,350"
+            fill="none" stroke="#f97316" stroke-width="5" />
+  <polyline points="320,530 380,520 440,500 500,515 560,485 620,470 680,460 740,445 800,430 860,420 920,400 980,392"
+            fill="none" stroke="#22c55e" stroke-width="5" />
+
+  <rect x="1068" y="320" width="336" height="250" rx="14" fill="#122b45" stroke="#1f4e79" />
+  <text x="1094" y="356" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Top At-Risk Counterparties</text>
+  <text x="1094" y="398" fill="#fecaca" font-family="Segoe UI, sans-serif" font-size="14">Helio Payments</text>
+  <text x="1094" y="430" fill="#fde68a" font-family="Segoe UI, sans-serif" font-size="14">Nimbus Cloud Services</text>
+  <text x="1094" y="462" fill="#fdba74" font-family="Segoe UI, sans-serif" font-size="14">Regal Compliance Labs</text>
+
+  <rect x="280" y="600" width="1124" height="260" rx="14" fill="#122b45" stroke="#1f4e79" />
+  <text x="308" y="636" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Critical Contract Exposure</text>
+  <rect x="308" y="658" width="1068" height="52" rx="8" fill="#1a3a5d" />
+  <rect x="308" y="724" width="1068" height="52" rx="8" fill="#1a3a5d" />
+  <rect x="308" y="790" width="1068" height="52" rx="8" fill="#1a3a5d" />
+  <text x="326" y="691" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="14">OBG-FIN-2024-117 • Payment Processing and Settlement Services • Critical • Notice Due in 18 days</text>
+  <text x="326" y="757" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="14">OBG-CSA-2025-001 • Global Cloud Hosting and Support Agreement • High • 27 overdue items</text>
+  <text x="326" y="823" fill="#dbeafe" font-family="Segoe UI, sans-serif" font-size="14">OBG-COMP-2026-011 • Regulatory Certification and Audit Support • High • Pending activation controls</text>
+</svg>

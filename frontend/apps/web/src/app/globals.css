@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 214 38% 97%;
+  --foreground: 222 35% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 35% 15%;
+  --muted: 214 28% 94%;
+  --muted-foreground: 215 16% 43%;
+  --border: 214 24% 86%;
+  --primary: 215 88% 47%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 215 32% 96%;
+  --secondary-foreground: 220 34% 23%;
+  --destructive: 0 72% 52%;
+  --destructive-foreground: 210 40% 98%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground antialiased;
+    min-height: 100%;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    font-family: var(--font-ibm-plex-sans), sans-serif;
+    background-color: hsl(var(--background));
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(243, 246, 251, 0.94)),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+      linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    background-size: auto, 24px 24px, 24px 24px;
+    background-position: 0 0, -1px -1px, -1px -1px;
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-ibm-plex-sans), sans-serif;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  select {
+    @apply bg-white;
+  }
+
+  ::selection {
+    background: rgba(59, 130, 246, 0.18);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer utilities {
+  .panel {
+    @apply rounded-2xl border border-border bg-card shadow-panel;
+  }
+
+  .headline-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-primary;
+  }
+
+  .display-title {
+    @apply font-display font-semibold tracking-[-0.03em] text-foreground;
+  }
+
+  .workspace-hero {
+    @apply rounded-2xl border border-border bg-white p-6 shadow-panel;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(248, 250, 252, 1));
+  }
+
+  .ledger-block {
+    @apply rounded-xl border border-border bg-slate-50 p-4;
+  }
+
+  .section-label {
+    @apply text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500;
+  }
+
+  .top-rule {
+    @apply relative;
+  }
+
+  .top-rule::before {
+    content: "";
+    @apply absolute left-0 top-0 h-1 w-full rounded-t-2xl bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400;
+  }
+  
+  .app-shell {
+    @apply min-h-screen bg-transparent;
+  }
+}
