@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/workspace/status-pill";
 import { EmptyState } from "@/components/workspace/empty-state";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatMetadataText } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 
@@ -441,7 +441,7 @@ export default function ObligationDetailPage() {
                 <div key={item.timestamp + String(index)} className={blockClass}>
                   <p className="section-label">{item.event}</p>
                   <p className="mt-2 text-sm font-medium text-slate-900">{item.actor}</p>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">{item.details}</p>
+                  <p className="mt-2 text-sm leading-7 text-slate-600">{formatMetadataText(item.details)}</p>
                   <p className="mt-2 text-xs text-slate-500">{formatDate(item.timestamp)}</p>
                 </div>
               ))

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusPill } from "@/components/workspace/status-pill";
 import { EmptyState } from "@/components/workspace/empty-state";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, formatMetadataText } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 
@@ -256,7 +256,7 @@ export default function ContractDetailPage() {
                     <p className="text-xs text-slate-500">{formatDate(item.timestamp)}</p>
                   </div>
                   <p className="mt-2 text-sm font-medium text-slate-900">{item.actorName}</p>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">{item.description}</p>
+                  <p className="mt-2 text-sm leading-7 text-slate-600">{formatMetadataText(item.description)}</p>
                 </div>
               ))
             ) : (

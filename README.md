@@ -37,6 +37,19 @@ Obligra closes that gap by giving teams a system of record for:
 - Dockerized local stack with PostgreSQL and Redis
 - Workflow-focused backend tests and browser smoke coverage
 
+## Seeded Demo Portfolio
+
+The local seed now produces a denser, more presentation-ready enterprise sample:
+- `10` counterparties across vendor, customer, and partner relationships
+- `10` contracts across draft, pending approval, and active states
+- `21` obligations spanning `10` obligation categories
+- `13` tracked obligation cycles across monthly, quarterly, and annual cadences
+- `10` evidence submissions across pending, approved, and rejected review states
+- `6` exception requests with approved, rejected, and pending decisions
+- `8` renewal records and `5` recorded renewal reviews
+- `8` service credit / breach exposure events across a six-month trend window
+- `8` notifications and `20` audit log events for visible operational history
+
 ## Screenshots
 
 ### Login
@@ -51,9 +64,17 @@ Obligra closes that gap by giving teams a system of record for:
 
 ![Obligra Operations Workboard](docs/screenshots/operations-workboard.png)
 
+### Contract Portfolio
+
+![Obligra Contract Portfolio](docs/screenshots/contracts-portfolio.png)
+
 ### Contract Detail
 
 ![Obligra Contract Detail](docs/screenshots/contract-detail.png)
+
+### Obligation Detail
+
+![Obligra Obligation Detail](docs/screenshots/obligation-detail.png)
 
 ### Evidence Review Workspace
 

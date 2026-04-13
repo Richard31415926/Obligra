@@ -46,3 +46,14 @@ export function downloadCsvFile(fileName: string, csvContent: string) {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+export function formatMetadataText(value?: string | null) {
+  if (!value) return "-";
+
+  try {
+    const parsed = JSON.parse(value) as { summary?: string; message?: string; description?: string };
+    return parsed.summary ?? parsed.message ?? parsed.description ?? value;
+  } catch {
+    return value;
+  }
+}

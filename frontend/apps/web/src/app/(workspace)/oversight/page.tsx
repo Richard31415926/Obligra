@@ -198,6 +198,9 @@ export default function OversightDashboardPage() {
                     nameKey="category"
                     outerRadius={108}
                     innerRadius={54}
+                    isAnimationActive={false}
+                    paddingAngle={2}
+                    labelLine={false}
                     label={(item) => humanizeEnum(String(item.name))}
                   >
                     {dashboard.obligationsByCategory.map((entry, index) => (
@@ -222,7 +225,7 @@ export default function OversightDashboardPage() {
                   <YAxis stroke={chartAxis} />
                   <Tooltip />
                   <Legend />
-                  <Line type="monotone" dataKey="value" name="Service credits" stroke="#2563eb" strokeWidth={2.5} />
+                  <Line type="monotone" dataKey="value" name="Service credits" stroke="#2563eb" strokeWidth={2.5} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
@@ -241,7 +244,7 @@ export default function OversightDashboardPage() {
                   <XAxis type="number" stroke={chartAxis} />
                   <YAxis type="category" dataKey="ownerName" width={124} stroke={chartAxis} />
                   <Tooltip />
-                  <Bar dataKey="openCount" fill="#0f766e" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="openCount" fill="#0f766e" radius={[0, 4, 4, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>

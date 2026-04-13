@@ -140,8 +140,6 @@ public sealed class ObligationsController(
             .Include(x => x.Cycles)
             .Include(x => x.DependencyPredecessors)
                 .ThenInclude(x => x.PredecessorObligation)
-            .Include(x => x.Comments)
-                .ThenInclude(x => x.CreatedByUser)
             .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         if (obligation is null)
@@ -161,6 +159,21 @@ public sealed class ObligationsController(
                 Event = x.ActionType.ToString(),
                 Actor = x.ActorUser != null ? x.ActorUser.FullName : "System",
                 Details = x.MetadataJson
+            })
+            .ToArrayAsync(cancellationToken);
+
+        var comments = await dbContext.Comments
+            .AsNoTracking()
+            .Include(x => x.CreatedByUser)
+            .Where(x => x.ResourceType == "Obligation" && x.ResourceId == id.ToString())
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(50)
+            .Select(x => new ObligationCommentDto
+            {
+                Id = x.Id,
+                Body = x.Body,
+                CreatedBy = x.CreatedByUser.FullName,
+                CreatedAt = x.CreatedAt
             })
             .ToArrayAsync(cancellationToken);
 
@@ -206,17 +219,7 @@ public sealed class ObligationsController(
                     IsHardBlock = x.IsHardBlock
                 })
                 .ToArray(),
-            Comments = obligation.Comments
-                .OrderByDescending(x => x.CreatedAt)
-                .Take(50)
-                .Select(x => new ObligationCommentDto
-                {
-                    Id = x.Id,
-                    Body = x.Body,
-                    CreatedBy = x.CreatedByUser.FullName,
-                    CreatedAt = x.CreatedAt
-                })
-                .ToArray(),
+            Comments = comments,
             Timeline = timeline
         };
 

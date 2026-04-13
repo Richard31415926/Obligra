@@ -81,9 +81,11 @@ public sealed class DashboardService(
         {
             var month = currentMonth.AddMonths(-i);
             var monthEnd = month.AddMonths(1);
+            var monthStartDate = DateOnly.FromDateTime(month);
+            var monthEndDate = DateOnly.FromDateTime(monthEnd);
             var monthTotal = await dbContext.ServiceCreditEvents
                 .AsNoTracking()
-                .Where(x => x.CreatedAt >= month && x.CreatedAt < monthEnd)
+                .Where(x => x.EventDate >= monthStartDate && x.EventDate < monthEndDate)
                 .SumAsync(x => (decimal?)x.Amount, cancellationToken) ?? 0;
 
             trendPoints.Add(new TrendPoint

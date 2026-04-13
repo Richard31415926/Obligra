@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { AuthGuard } from "@/components/workspace/auth-guard";
 import { EmptyState } from "@/components/workspace/empty-state";
 import { StatusPill } from "@/components/workspace/status-pill";
-import { formatDate, humanizeEnum } from "@/lib/utils";
+import { formatDate, formatMetadataText, humanizeEnum } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 
@@ -110,7 +110,8 @@ export default function OversightAuditPage() {
                   </div>
 
                   <p className="mt-1 text-sm text-slate-900">{item.actorName ?? "System"}</p>
-                  <p className="mt-1 rounded-md border border-border/50 bg-slate-100/80 px-2 py-1 font-mono text-xs text-slate-600">{item.metadataJson}</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-700">{formatMetadataText(item.metadataJson)}</p>
+                  <p className="mt-1 rounded-md border border-border/50 bg-slate-100/80 px-2 py-1 font-mono text-[11px] text-slate-500">{item.metadataJson}</p>
                   <p className="mt-1 text-[11px] text-muted-foreground">Correlation: {item.correlationId}</p>
                 </div>
               ))}

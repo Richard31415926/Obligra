@@ -32,12 +32,13 @@ export default function OversightEvidenceReviewsPage() {
     enabled: Boolean(state?.token),
   });
 
-  const selectedSubmission = queueQuery.data?.find((item) => item.id === selectedId) ?? null;
+  const activeSelectedId = selectedId ?? queueQuery.data?.[0]?.id ?? null;
+  const selectedSubmission = queueQuery.data?.find((item) => item.id === activeSelectedId) ?? null;
 
   const historyQuery = useQuery({
-    queryKey: ["evidence-history", selectedId],
-    queryFn: () => api.evidenceReviewHistory(state?.token ?? "", selectedId ?? ""),
-    enabled: Boolean(state?.token && selectedId),
+    queryKey: ["evidence-history", activeSelectedId],
+    queryFn: () => api.evidenceReviewHistory(state?.token ?? "", activeSelectedId ?? ""),
+    enabled: Boolean(state?.token && activeSelectedId),
   });
 
   const obligationQuery = useQuery({
@@ -48,14 +49,14 @@ export default function OversightEvidenceReviewsPage() {
 
   const reviewMutation = useMutation({
     mutationFn: () =>
-      api.reviewEvidence(state?.token ?? "", selectedId ?? "", decision, notes, decision === "Rejected" ? rejectionReason : undefined),
+      api.reviewEvidence(state?.token ?? "", activeSelectedId ?? "", decision, notes, decision === "Rejected" ? rejectionReason : undefined),
     onSuccess: async () => {
       setNotes("");
       setRejectionReason("");
       await queryClient.invalidateQueries({ queryKey: ["evidence-queue"] });
       await queryClient.invalidateQueries({ queryKey: ["management-dashboard"] });
-      if (selectedId) {
-        await queryClient.invalidateQueries({ queryKey: ["evidence-history", selectedId] });
+      if (activeSelectedId) {
+        await queryClient.invalidateQueries({ queryKey: ["evidence-history", activeSelectedId] });
       }
       setSelectedId(null);
     },
