@@ -1,0 +1,92 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: One-time GitHub Actions OIDC deployment role for the Obligra portfolio environment
+
+Parameters:
+  GitHubOwner:
+    Type: String
+    Default: Richard31415926
+  GitHubRepository:
+    Type: String
+    Default: Obligra
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      ThumbprintList: [6938fd4d98bab03faadb97b34396831e3780aea1]
+
+  GitHubDeploymentRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: obligra-github-deployment
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GitHubOidcProvider
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOwner}/${GitHubRepository}:ref:refs/heads/main
+                  - !Sub repo:${GitHubOwner}/${GitHubRepository}:environment:demo
+                  - !Sub repo:${GitHubOwner}/${GitHubRepository}:environment:prod
+      Policies:
+        - PolicyName: ObligraDeploymentAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: AssumeCdkBootstrapRoles
+                Effect: Allow
+                Action: sts:AssumeRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-*
+              - Sid: InspectDeploymentState
+                Effect: Allow
+                Action:
+                  - sts:GetCallerIdentity
+                  - cloudformation:DescribeStacks
+                Resource: '*'
+              - Sid: PublishContainerImages
+                Effect: Allow
+                Action:
+                  - ecr:GetAuthorizationToken
+                Resource: '*'
+              - Sid: UpdateObligraRepository
+                Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:CompleteLayerUpload
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:PutImage
+                  - ecr:UploadLayerPart
+                Resource: !Sub arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/obligra-*-api
+              - Sid: PublishAngularAssets
+                Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:GetBucketLocation
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource:
+                  - arn:aws:s3:::obligra-*
+                  - arn:aws:s3:::obligra-*/*
+              - Sid: InvalidateCloudFront
+                Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/*
+      Tags:
+        - Key: Application
+          Value: Obligra
+
+Outputs:
+  DeploymentRoleArn:
+    Description: Add this value to the GitHub environment variable AWS_DEPLOY_ROLE_ARN
+    Value: !GetAtt GitHubDeploymentRole.Arn

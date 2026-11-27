@@ -1,0 +1,67 @@
+<div class="dashboard-hero panel">
+  <div>
+    <div class="eyebrow">Management console</div>
+    <h1 class="page-title">Portfolio Risk Dashboard</h1>
+    <p class="page-copy">Executive control over overdue exposure, evidence backlog, renewal pressure, counterparty concentration and service-credit liabilities.</p>
+  </div>
+  <button class="button secondary" type="button" (click)="load()">↻ Refresh risk signals</button>
+</div>
+
+@if (error()) { <div class="alert">{{ error() }}</div> }
+
+@if (data(); as dashboard) {
+  <section class="metrics">
+    <app-metric-card label="Upcoming due" [value]="dashboard.upcomingDueCount" detail="Next 30-day horizon" />
+    <app-metric-card label="Overdue obligations" [value]="dashboard.overdueCount" detail="Unresolved exposure" tone="danger" />
+    <app-metric-card label="At risk / breach" [value]="dashboard.atRiskCount" detail="Escalated portfolio items" tone="danger" />
+    <app-metric-card label="Evidence backlog" [value]="dashboard.evidenceBacklogCount" detail="Pending decisions" />
+    <app-metric-card label="Satisfaction rate" [value]="(dashboard.satisfactionRate | number:'1.1-1') + '%'" detail="Across tracked cycles" />
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel chart-card">
+      <div class="panel-header"><h2>Obligations by Category</h2><span>PORTFOLIO MIX</span></div>
+      <div class="bar-chart">
+        @for (item of dashboard.obligationsByCategory; track item.category) {
+          <div class="bar-row"><span>{{ item.category }}</span><div><i [style.width.%]="percent(item.count, maxCategory())"></i></div><b>{{ item.count }}</b></div>
+        }
+      </div>
+    </article>
+
+    <article class="panel exposure-card">
+      <div class="panel-header"><h2>Counterparty Exposure</h2><span>{{ exposureTotal() | currency:'AUD':'symbol':'1.0-0' }}</span></div>
+      <div class="exposure-list">
+        @for (item of dashboard.counterpartyExposure.slice(0, 6); track item.counterpartyName) {
+          <div><span><strong>{{ item.counterpartyName }}</strong><small>{{ item.atRiskObligations }} risk signals</small></span><b>{{ item.serviceCreditExposure | currency:'AUD':'symbol':'1.0-0' }}</b></div>
+        }
+      </div>
+    </article>
+
+    <article class="panel owner-card">
+      <div class="panel-header"><h2>Open Work by Owner</h2><span>CAPACITY</span></div>
+      <div class="owner-chart">
+        @for (item of dashboard.obligationsByOwner.slice(0, 7); track item.ownerName) {
+          <div><span>{{ item.ownerName }}</span><div><i [style.width.%]="percent(item.openCount, maxOwner())"></i></div><b>{{ item.openCount }}</b></div>
+        }
+      </div>
+    </article>
+
+    <article class="panel trend-card">
+      <div class="panel-header"><h2>Service Credit / Breach Trend</h2><span>6 MONTHS</span></div>
+      <div class="trend">
+        @for (item of dashboard.serviceCreditTrend; track item.label) {
+          <div class="trend-column"><span>{{ item.value | currency:'AUD':'symbol':'1.0-0' }}</span><i [style.height.%]="percent(item.value, 25000)"></i><small>{{ item.label }}</small></div>
+        }
+      </div>
+    </article>
+  </section>
+
+  <section class="control-summary panel">
+    <div><span>RENEWAL NOTICE</span><strong>{{ dashboard.renewalNoticeCount }}</strong><p>Contracts currently inside an active notice or review window.</p></div>
+    <div><span>CONTROL MODEL</span><strong>Server enforced</strong><p>Evidence, exceptions and dependencies are evaluated by domain workflows.</p></div>
+    <div><span>AUDIT POSTURE</span><strong>Persisted</strong><p>Actor, resource, decision and correlation metadata retained for replay.</p></div>
+  </section>
+} @else {
+  <section class="metrics">@for (item of [1,2,3,4,5]; track item) { <div class="panel loading-card"><div class="skeleton"></div></div> }</section>
+}
+

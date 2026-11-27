@@ -26,6 +26,7 @@ public sealed class ApiSmokeTests : IClassFixture<PostgresContainerFixture>
                         ["ConnectionStrings:Postgres"] = fixture.ConnectionString,
                         ["ConnectionStrings:Redis"] = Environment.GetEnvironmentVariable("ConnectionStrings__Redis") ?? "localhost:6379",
                         ["Seed:RunOnStartup"] = "true",
+                        ["Messaging:Enabled"] = "false",
                         ["Jwt:SigningKey"] = "integration-test-signing-key-insecure-but-long"
                     };
 

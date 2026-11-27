@@ -35,7 +35,10 @@ Obligra closes that gap by giving teams a system of record for:
 - Server-side pagination, filtering, sorting, search, and CSV export on data-heavy screens
 - Structured logging, health checks, consistent error handling, and persisted auditability
 - Dockerized local stack with PostgreSQL and Redis
-- Workflow-focused backend tests and browser smoke coverage
+- Angular 22 reference client with signals, standalone components, lazy routes, reactive forms, guards, interceptors, and strict TypeScript
+- AWS deployment reference with CloudFront, private S3, ECS Fargate, RDS, ElastiCache, SQS/DLQ, ECR, Secrets Manager, CDK, and GitHub OIDC
+- Transactional outbox delivery with AWS SQS and Azure Service Bus transport adapters
+- Workflow-focused backend, frontend, infrastructure, and browser smoke coverage
 
 ## Seeded Demo Portfolio
 
@@ -52,33 +55,35 @@ The local seed now produces a denser, more presentation-ready enterprise sample:
 
 ## Screenshots
 
-### Login
+### Angular / AWS Login
 
-![Obligra Login](docs/screenshots/login.png)
+![Obligra Angular Login](docs/screenshots/angular-login.png)
 
-### Management Risk Dashboard
+### Angular Management Risk Dashboard
 
-![Obligra Oversight Dashboard](docs/screenshots/oversight-dashboard.png)
+![Obligra Angular AWS Risk Dashboard](docs/screenshots/angular-aws-risk-dashboard.png)
 
-### Operations Workboard
+### Angular Contract Portfolio
+
+![Obligra Angular Contract Portfolio](docs/screenshots/angular-contract-portfolio.png)
+
+### Angular Contract Detail
+
+![Obligra Angular Contract Detail](docs/screenshots/angular-contract-detail.png)
+
+### Angular Evidence Review Workspace
+
+![Obligra Angular Evidence Review Workspace](docs/screenshots/angular-evidence-review.png)
+
+The original Next.js implementation is retained as a second client and demonstrates the same permission and workflow API through a React stack.
+
+### Next.js Operations Workboard
 
 ![Obligra Operations Workboard](docs/screenshots/operations-workboard.png)
 
-### Contract Portfolio
-
-![Obligra Contract Portfolio](docs/screenshots/contracts-portfolio.png)
-
-### Contract Detail
-
-![Obligra Contract Detail](docs/screenshots/contract-detail.png)
-
-### Obligation Detail
+### Next.js Obligation Detail
 
 ![Obligra Obligation Detail](docs/screenshots/obligation-detail.png)
-
-### Evidence Review Workspace
-
-![Obligra Evidence Review Workspace](docs/screenshots/evidence-review.png)
 
 ## Core Product Surfaces
 
@@ -99,13 +104,13 @@ Primary capabilities:
 
 Primary routes:
 - `/operations`
-- `/operations/contracts`
-- `/operations/contracts/[id]`
-- `/operations/obligations`
-- `/operations/obligations/[id]`
-- `/operations/evidence`
-- `/operations/renewals`
-- `/operations/notifications`
+- `/contracts`
+- `/contracts/:id`
+- `/obligations`
+- `/obligations/:id`
+- `/evidence`
+- `/renewals`
+- `/notifications`
 
 ### Management / Oversight Console
 Primary users:
@@ -123,10 +128,9 @@ Primary capabilities:
 
 Primary routes:
 - `/oversight`
-- `/oversight/evidence-reviews`
-- `/oversight/exceptions`
-- `/oversight/renewals`
-- `/oversight/audit`
+- `/evidence`
+- `/renewals`
+- `/notifications`
 
 ## Roles Implemented
 
@@ -206,11 +210,17 @@ flowchart LR
     U4[Reviewers and Auditors]
   end
 
-  subgraph Web[Next.js Web App]
+  subgraph Edge[AWS Edge and Web]
+    CF[CloudFront]
+    S3[(Private S3 Angular assets)]
+    CF --> S3
+  end
+
+  subgraph Web[Angular 22 Client]
     W1[Operations Workspace]
     W2[Oversight Console]
-    W3[TanStack Query and Table]
-    W4[Auth Context and Route Guards]
+    W3[Signals and Reactive Forms]
+    W4[JWT Interceptor and Route Guards]
   end
 
   subgraph API[ASP.NET Core Web API]
@@ -221,36 +231,41 @@ flowchart LR
     A5[Validation, Middleware, Problem Details]
   end
 
-  subgraph Data[Platform Data Layer]
-    D1[(PostgreSQL)]
-    D2[(Redis)]
-    D3[EF Core and Migrations]
-    D4[Serilog Structured Logging]
+  subgraph AWS[AWS Application and Data Plane]
+    ALB[Application Load Balancer]
+    ECS[ECS Fargate]
+    D1[(RDS PostgreSQL 17)]
+    D2[(ElastiCache Redis 7)]
+    SQS[SQS and DLQ]
+    SEC[Secrets Manager]
+    LOG[CloudWatch Logs]
   end
 
-  U1 --> W2
-  U2 --> W2
-  U3 --> W1
-  U4 --> W1
-
+  U1 --> CF
+  U2 --> CF
+  U3 --> CF
+  U4 --> CF
+  CF --> W1
+  CF --> W2
   W1 --> W3
   W2 --> W3
   W3 --> W4
-  W4 --> A1
-  W3 --> A2
-  W3 --> A3
-  W3 --> A4
-
-  A1 --> D3
-  A2 --> D3
-  A3 --> D3
-  A4 --> D3
-  D3 --> D1
-  API --> D2
-  API --> D4
+  W4 --> CF
+  CF --> ALB
+  ALB --> ECS
+  ECS --> A1
+  ECS --> A2
+  ECS --> A3
+  ECS --> A4
+  ECS --> A5
+  ECS --> D1
+  ECS --> D2
+  ECS --> SQS
+  ECS --> SEC
+  ECS --> LOG
 ```
 
-Source: [diagrams/architecture.mmd](diagrams/architecture.mmd)
+AWS source: [diagrams/aws-architecture.mmd](diagrams/aws-architecture.mmd). Application source: [diagrams/architecture.mmd](diagrams/architecture.mmd).
 
 ## ER Diagram
 
@@ -304,7 +319,16 @@ Source: [diagrams/erd.mmd](diagrams/erd.mmd)
 - xUnit
 - Testcontainers for .NET
 
-### Frontend
+### Angular Frontend (AWS reference client)
+- Angular 22
+- Standalone components and lazy routes
+- Signals and RxJS
+- Strict TypeScript
+- Reactive Forms
+- Functional guards and HTTP interceptors
+- SCSS design system
+
+### Next.js Frontend (retained reference client)
 - Next.js App Router
 - React
 - TypeScript
@@ -319,6 +343,12 @@ Source: [diagrams/erd.mmd](diagrams/erd.mmd)
 ### Infrastructure / DX
 - Docker and Docker Compose
 - GitHub Actions CI
+- AWS CDK and CloudFormation
+- ECS Fargate, ECR, RDS PostgreSQL, ElastiCache Redis
+- CloudFront, private S3, Application Load Balancer
+- SQS with dead-letter queue and Secrets Manager
+- GitHub Actions OIDC deployment without static AWS keys
+- Autoscaling, health checks, deployment circuit breaker, and CloudWatch logs
 - Mermaid diagrams
 - Seeded demo data
 - Environment variable templates
@@ -366,8 +396,9 @@ Start from [.env.example](.env.example).
 | `POSTGRES_PASSWORD` | PostgreSQL password | `obligra_dev_password` |
 | `POSTGRES_PORT` | Host PostgreSQL port | `5432` |
 | `REDIS_PORT` | Host Redis port | `6379` |
-| `API_PORT` | Host API port | `8080` |
+| `API_PORT` | Host API port | `8081` |
 | `WEB_PORT` | Host web port | `3000` |
+| `ANGULAR_PORT` | Host Angular port | `4200` |
 | `JWT_ISSUER` | JWT issuer | `obligra-api` |
 | `JWT_AUDIENCE` | JWT audience | `obligra-web` |
 | `JWT_SIGNING_KEY` | JWT signing secret | `please-change-this-to-a-long-random-secret` |
@@ -375,23 +406,35 @@ Start from [.env.example](.env.example).
 ### Backend local env
 Start from [backend/src/Obligra.Api/.env.example](backend/src/Obligra.Api/.env.example)
 
-### Frontend local env
+### Next.js local env
 Start from [frontend/apps/web/.env.example](frontend/apps/web/.env.example)
+
+The Angular development server uses [frontend/apps/angular/proxy.conf.json](frontend/apps/angular/proxy.conf.json) to proxy `/api` and `/health` to the Docker API at `http://localhost:8081`.
 
 ## Local Setup
 
-### Option A: Full Docker stack
+### Option A: Angular reference stack with Docker
 
 ```bash
 cp .env.example .env
-docker compose up --build
+docker compose up --build postgres redis api angular
 ```
 
 Default services:
-- Web: `http://localhost:3000`
-- API: `http://localhost:8080`
-- Swagger: `http://localhost:8080/swagger`
-- Health: `http://localhost:8080/health`
+- Angular: `http://localhost:4200`
+- API: `http://localhost:8081`
+- Swagger: `http://localhost:8081/swagger`
+- Health: `http://localhost:8081/health`
+
+The Angular Nginx container proxies `/api` and `/health` to the API service, so the browser uses one origin and avoids local CORS configuration drift.
+
+To run the retained Next.js client as well:
+
+```bash
+docker compose up --build web
+```
+
+Next.js is then available at `http://localhost:3000`.
 
 If those ports are already taken on your machine, change them in `.env` before starting.
 
@@ -399,7 +442,7 @@ If those ports are already taken on your machine, change them in `.env` before s
 
 Prerequisites:
 - .NET 10 SDK
-- Node.js 22+
+- Node.js 24
 - PostgreSQL 17
 - Redis 7
 
@@ -416,7 +459,14 @@ dotnet restore
 dotnet run
 ```
 
-3. Run the web app:
+3. Run the Angular app:
+```bash
+cd frontend/apps/angular
+npm ci
+npm start
+```
+
+4. Optionally run the Next.js app:
 ```bash
 cd frontend/apps/web
 cp .env.example .env.local
@@ -435,11 +485,20 @@ dotnet test backend/tests/Obligra.Api.Tests/Obligra.Api.Tests.csproj
 If your host machine does not have the .NET 10 SDK installed:
 
 ```bash
-docker run --rm -v "$PWD":/workspace -w /workspace mcr.microsoft.com/dotnet/sdk:10.0-preview \
+docker run --rm -v "$PWD":/workspace -w /workspace mcr.microsoft.com/dotnet/sdk:10.0 \
   dotnet test backend/tests/Obligra.Api.Tests/Obligra.Api.Tests.csproj
 ```
 
-### Frontend
+### Angular
+
+```bash
+cd frontend/apps/angular
+npm ci
+npm run build
+npm test
+```
+
+### Next.js
 
 ```bash
 cd frontend/apps/web
@@ -454,7 +513,18 @@ Workflow file: [.github/workflows/ci.yml](.github/workflows/ci.yml)
 
 CI covers:
 - backend restore, build, test
-- frontend install, lint, build
+- Next.js install, lint, build
+- Angular production build and unit tests
+- AWS CDK type-check, template assertions, and CloudFormation synthesis
+
+## AWS Deployment
+
+AWS resources are defined in [infrastructure/aws](infrastructure/aws). The two-stack design separates long-lived networking/data resources from the deployable application plane:
+
+- `Obligra-<stage>-Foundation`: VPC, security groups, RDS, Redis, SQS/DLQ, ECR, ECS cluster, and generated secrets
+- `Obligra-<stage>-Application`: Fargate service, ALB, CloudFront, private web bucket, autoscaling, and logs
+
+The [Deploy AWS workflow](.github/workflows/deploy-aws.yml) authenticates through repository-scoped GitHub OIDC, builds the API image, deploys CDK stacks, uploads Angular assets, and invalidates CloudFront. See the [AWS deployment runbook](docs/aws-deployment.md) for account bootstrap, environment setup, validation, security controls, and teardown.
 
 ## Engineering Decisions and Tradeoffs
 
@@ -470,23 +540,29 @@ CI covers:
   - monthly, quarterly, and annual cycle generation are implemented deeply enough for real operational demos without introducing scheduler sprawl.
 - Docker-first local setup
   - the stack is easy to run and demo, but still preserves realistic service boundaries.
+- Same-origin cloud delivery
+  - CloudFront serves Angular and proxies API routes, avoiding production CORS ambiguity.
+- Transactional event publication
+  - workflow events are persisted with domain changes, leased with `FOR UPDATE SKIP LOCKED`, retried with backoff, and sent to SQS or Service Bus.
+- Cost-aware AWS networking
+  - demo Fargate tasks run in public application subnets without NAT gateways while PostgreSQL and Redis remain isolated and security-group restricted.
 
 ## Remaining Limitations
 
 - File uploads are modeled as evidence metadata and URIs rather than full object storage integration.
-- Reminder scheduling and recurring background jobs are synchronous/product-demo oriented rather than handled by a dedicated worker service.
+- A custom domain, ACM certificate, WAF policy and Route 53 record are intentionally account-specific and not created by the portable CDK stack.
+- Reminder scheduling is product-demo oriented; the outbox publisher is production-style but there is no separate long-running scheduler service.
 - Frontend component tests are light compared to backend workflow coverage.
-- The project uses .NET 10 preview to match the requested stack, so local SDK availability can vary by machine.
+- The AWS environment must be bootstrapped once with an authenticated account before GitHub OIDC can deploy it.
 
 ## Future Improvements
 
-- Background worker for scheduled reminders, cycle generation, and renewal recalculation
 - SSO / SAML / SCIM support for enterprise identity integration
 - Signed object storage uploads for documents and evidence
 - Saved filters, team-specific views, and user preference persistence
 - Advanced dependency graph visualization and critical path simulation
 - Expanded browser test coverage for end-to-end business workflows
-- OpenTelemetry tracing and richer operational observability
+- OpenTelemetry tracing, WAF managed rules, and CloudWatch alarm/SNS escalation policies
 
 ## Repository Structure
 
@@ -496,7 +572,13 @@ CI covers:
 │   ├── src/Obligra.Api
 │   └── tests/Obligra.Api.Tests
 ├── frontend
-│   └── apps/web
+│   └── apps
+│       ├── angular
+│       └── web
+├── infrastructure
+│   └── aws
+├── deploy
+│   └── helm/obligra
 ├── diagrams
 │   ├── architecture.mmd
 │   └── erd.mmd
@@ -504,5 +586,7 @@ CI covers:
 │   ├── previews
 │   └── screenshots
 ├── docker-compose.yml
-└── .github/workflows/ci.yml
+└── .github/workflows
+    ├── ci.yml
+    └── deploy-aws.yml
 ```

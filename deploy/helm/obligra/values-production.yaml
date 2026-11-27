@@ -1,0 +1,18 @@
+images:
+  api:
+    pullPolicy: Always
+  web:
+    pullPolicy: Always
+
+secretProvider:
+  enabled: true
+
+config:
+  aspnetcoreEnvironment: Production
+  seedOnStartup: false
+
+gateway:
+  enabled: true
+
+networkPolicy:
+  enabled: true

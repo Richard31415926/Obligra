@@ -1,0 +1,9 @@
+{
+  "app": "npx tsx bin/obligra.ts",
+  "context": {
+    "stage": "demo",
+    "imageTag": "latest",
+    "aws-cdk:enableDiffNoFail": "true",
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
+}

@@ -1,0 +1,57 @@
+<a class="back" routerLink="/obligations">← Obligation register</a>
+@if (error()) { <div class="alert">{{ error() }}</div> }
+@if (message()) { <div class="success-message">{{ message() }}</div> }
+
+@if (obligation(); as obligation) {
+  <section class="record-head panel">
+    <div><div class="eyebrow">{{ obligation.category }} · <a [routerLink]="['/contracts', obligation.contractId]">{{ obligation.contractTitle }}</a></div><h1 class="page-title">{{ obligation.title }}</h1><p>{{ obligation.description }}</p><div class="tags"><app-status-pill [value]="obligation.status" />@if (obligation.requiresEvidence) { <span>EVIDENCE REQUIRED</span> }@if (obligation.isRecurring) { <span>RECURRING</span> }</div></div>
+    <aside><span>ACCOUNTABLE OWNER</span><strong>{{ obligation.ownerName }}</strong><dl><div><dt>Reviewer</dt><dd>{{ obligation.reviewerName || 'Not assigned' }}</dd></div><div><dt>Due date</dt><dd>{{ obligation.dueDate ? (obligation.dueDate | date:'dd MMM yyyy') : 'Event driven' }}</dd></div><div><dt>Risk score</dt><dd>{{ obligation.severityScore + obligation.impactScore }}/20</dd></div></dl></aside>
+  </section>
+
+  <section class="detail-grid">
+    <div class="primary-column">
+      <article class="panel">
+        <div class="panel-header"><h2>Cycle-specific Tracking</h2><span>{{ obligation.recurrenceRule || 'NON-RECURRING' }}</span></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Cycle</th><th>Period</th><th>Due date</th><th>Status</th><th>Risk</th></tr></thead><tbody>
+          @for (cycle of obligation.cycles; track cycle.id) { <tr><td><strong>{{ cycle.label }}</strong></td><td>{{ cycle.periodStart | date:'dd MMM' }} – {{ cycle.periodEnd | date:'dd MMM yyyy' }}</td><td>{{ cycle.dueDate | date:'dd MMM yyyy' }}</td><td><app-status-pill [value]="cycle.status" /></td><td>{{ cycle.riskScore }}/100</td></tr> }
+        </tbody></table></div>
+        @if (!obligation.cycles.length) { <div class="empty">This obligation is tracked as a single execution instance.</div> }
+      </article>
+
+      <article class="panel">
+        <div class="panel-header"><h2>Dependencies & Completion Controls</h2><span>DOMAIN RULES</span></div>
+        <div class="controls-grid">
+          <div><span>SUCCESS CRITERIA</span><p>{{ obligation.successCriteria || 'Recorded completion criteria apply.' }}</p></div>
+          <div><span>FAILURE IMPACT</span><p>{{ obligation.failureImpact || 'Portfolio risk escalation and audit event.' }}</p></div>
+        </div>
+        <div class="dependencies">
+          @for (dependency of obligation.dependencies; track dependency.dependencyId) { <a [routerLink]="['/obligations', dependency.predecessorId]"><span><strong>{{ dependency.predecessorTitle }}</strong><small>{{ dependency.isHardBlock ? 'Hard prerequisite' : 'Advisory dependency' }}</small></span><app-status-pill [value]="dependency.predecessorStatus" /></a> }
+          @if (!obligation.dependencies.length) { <p>No prerequisite blocks are configured.</p> }
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header"><h2>Operational Timeline</h2><span>AUDIT GRADE</span></div>
+        <div class="timeline">@for (item of obligation.timeline.slice(0, 14); track item.timestamp + item.event) { <div><i></i><time>{{ item.timestamp | date:'dd MMM yyyy, HH:mm' }}</time><section><strong>{{ item.event }}</strong><span>{{ item.actor }}</span><p>{{ item.details }}</p></section></div> }</div>
+      </article>
+    </div>
+
+    <aside class="side-column">
+      <article class="panel action-card">
+        <div class="panel-header"><h2>Record Progress</h2><span>SERVER VALIDATED</span></div>
+        <form [formGroup]="statusForm" (ngSubmit)="updateStatus()">
+          <div class="field"><label for="status">Target status</label><select class="select" id="status" formControlName="status"><option>Active</option><option>InProgress</option><option>AwaitingEvidence</option><option>UnderReview</option><option>Satisfied</option><option>AtRisk</option><option>Breached</option><option>Waived</option><option>Closed</option></select></div>
+          <div class="field"><label for="notes">Transition rationale</label><textarea class="textarea" id="notes" formControlName="notes" placeholder="Record progress, evidence context or remediation notes"></textarea></div>
+          <button class="button" type="submit" [disabled]="saving()">{{ saving() ? 'Recording…' : 'Apply transition' }}</button>
+        </form>
+      </article>
+
+      <article class="panel comments-card">
+        <div class="panel-header"><h2>Comments</h2><span>{{ obligation.comments.length }}</span></div>
+        <div class="new-comment"><textarea class="textarea" [formControl]="comment" placeholder="Add operational context"></textarea><button class="button secondary" type="button" (click)="addComment()" [disabled]="saving() || comment.invalid">Add comment</button></div>
+        <div class="comments">@for (item of obligation.comments; track item.id) { <div><strong>{{ item.createdBy }}</strong><time>{{ item.createdAt | date:'dd MMM, HH:mm' }}</time><p>{{ item.body }}</p></div> }</div>
+      </article>
+    </aside>
+  </section>
+} @else if (!error()) { <div class="panel loading-state"><div class="skeleton"></div><div class="skeleton"></div></div> }
+

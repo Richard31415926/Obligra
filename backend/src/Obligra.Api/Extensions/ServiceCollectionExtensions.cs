@@ -1,4 +1,8 @@
 using System.Text;
+using Amazon;
+using Amazon.SQS;
+using Azure.Identity;
+using Azure.Messaging.ServiceBus;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -11,6 +15,7 @@ using Obligra.Api.Options;
 using Obligra.Api.Policies;
 using Obligra.Api.Security;
 using Obligra.Api.Services.Auth;
+using Obligra.Api.Services.Messaging;
 using Obligra.Api.Services.Risk;
 using Obligra.Api.Services.Workflows;
 
@@ -24,6 +29,11 @@ public static class ServiceCollectionExtensions
         services.Configure<RiskOptions>(configuration.GetSection(RiskOptions.SectionName));
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
         services.Configure<CorsOptions>(configuration.GetSection(CorsOptions.SectionName));
+        services.AddOptions<MessagingOptions>()
+            .Bind(configuration.GetSection(MessagingOptions.SectionName))
+            .Validate(options => options.BatchSize is > 0 and <= 100, "Messaging BatchSize must be between 1 and 100.")
+            .Validate(options => options.MaxAttempts is > 0 and <= 20, "Messaging MaxAttempts must be between 1 and 20.")
+            .ValidateOnStart();
 
         var postgres = configuration.GetConnectionString("Postgres")
             ?? throw new InvalidOperationException("Postgres connection string missing.");
@@ -45,9 +55,10 @@ public static class ServiceCollectionExtensions
             });
         });
 
-        services.AddHealthChecks()
-            .AddNpgSql(postgres)
-            .AddRedis(redis);
+        var healthChecks = services.AddHealthChecks()
+            .AddNpgSql(postgres, tags: ["ready"])
+            .AddRedis(redis, tags: ["ready"])
+            .AddCheck<OutboxHealthCheck>("outbox", tags: ["ready"]);
 
         services.AddHttpContextAccessor();
         services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
@@ -68,6 +79,59 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IObligationWorkflowService, ObligationWorkflowService>();
         services.AddScoped<IRenewalRiskService, RenewalRiskService>();
         services.AddScoped<IDashboardService, DashboardService>();
+
+        var messagingOptions = configuration.GetSection(MessagingOptions.SectionName).Get<MessagingOptions>()
+            ?? new MessagingOptions();
+
+        if (messagingOptions.Transport.Equals("AwsSqs", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.IsNullOrWhiteSpace(messagingOptions.QueueUrl))
+            {
+                throw new InvalidOperationException(
+                    "Messaging QueueUrl is required when AwsSqs transport is selected.");
+            }
+
+            var sqsConfiguration = new AmazonSQSConfig
+            {
+                RegionEndpoint = RegionEndpoint.GetBySystemName(messagingOptions.Region)
+            };
+
+            if (!string.IsNullOrWhiteSpace(messagingOptions.ServiceUrl))
+            {
+                sqsConfiguration.ServiceURL = messagingOptions.ServiceUrl;
+                sqsConfiguration.AuthenticationRegion = messagingOptions.Region;
+            }
+
+            services.AddSingleton<IAmazonSQS>(_ => new AmazonSQSClient(sqsConfiguration));
+            services.AddSingleton<IMessageBusPublisher, AwsSqsMessagePublisher>();
+            healthChecks.AddCheck<AwsSqsHealthCheck>("aws-sqs", tags: ["ready"]);
+        }
+        else if (messagingOptions.Transport.Equals("AzureServiceBus", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!string.IsNullOrWhiteSpace(messagingOptions.ConnectionString))
+            {
+                services.AddSingleton(new ServiceBusClient(messagingOptions.ConnectionString));
+            }
+            else if (!string.IsNullOrWhiteSpace(messagingOptions.FullyQualifiedNamespace))
+            {
+                services.AddSingleton(new ServiceBusClient(
+                    messagingOptions.FullyQualifiedNamespace,
+                    new DefaultAzureCredential()));
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    "Messaging requires ConnectionString or FullyQualifiedNamespace when AzureServiceBus transport is selected.");
+            }
+
+            services.AddSingleton<IMessageBusPublisher, AzureServiceBusMessagePublisher>();
+        }
+        else
+        {
+            services.AddSingleton<IMessageBusPublisher, LoggingMessageBusPublisher>();
+        }
+
+        services.AddHostedService<OutboxPublisherBackgroundService>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>

@@ -42,6 +42,8 @@ services:
       ConnectionStrings__Redis: redis:6379
       Cors__AllowedOrigins__0: http://localhost:${WEB_PORT:-3000}
       Cors__AllowedOrigins__1: http://127.0.0.1:${WEB_PORT:-3000}
+      Cors__AllowedOrigins__2: http://localhost:${ANGULAR_PORT:-4200}
+      Cors__AllowedOrigins__3: http://127.0.0.1:${ANGULAR_PORT:-4200}
       Jwt__Issuer: ${JWT_ISSUER:-obligra-api}
       Jwt__Audience: ${JWT_AUDIENCE:-obligra-web}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:-please-change-this-to-a-long-random-secret}
@@ -67,6 +69,17 @@ services:
         condition: service_started
     ports:
       - "${WEB_PORT:-3000}:3000"
+
+  angular:
+    build:
+      context: .
+      dockerfile: frontend/apps/angular/Dockerfile
+    container_name: obligra-angular
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "${ANGULAR_PORT:-4200}:8080"
 
 volumes:
   obligra_pg_data:

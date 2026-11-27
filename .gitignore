@@ -38,6 +38,8 @@ TestResults/
 # Build artifacts
 dist/
 artifacts/
+cdk.out/
+*.tsbuildinfo
 
 # Playwright
 playwright-report/

@@ -76,6 +76,7 @@ public sealed class ObligationWorkflowTests
         activated.Status.Should().Be(ContractStatus.Active);
         activated.Obligations.Single().Status.Should().Be(ObligationStatus.Active);
         activated.Obligations.Single().Cycles.Should().NotBeEmpty();
+        (await db.OutboxMessages.SingleAsync()).EventType.Should().Be("contract.activated.v1");
     }
 
     [Fact]
@@ -143,6 +144,7 @@ public sealed class ObligationWorkflowTests
         }, reviewer.Id, CancellationToken.None);
 
         obligation.Status.Should().Be(ObligationStatus.Satisfied);
+        (await db.OutboxMessages.CountAsync()).Should().Be(2);
     }
 
     [Fact]

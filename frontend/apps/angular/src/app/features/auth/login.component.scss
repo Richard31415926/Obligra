@@ -1,0 +1,44 @@
+.login-shell { display: grid; grid-template-columns: minmax(27rem, 1.05fr) minmax(28rem, .95fr); min-height: 100vh; }
+.briefing { background: #0d1c36; color: white; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 2.2rem clamp(2.2rem, 6vw, 6.5rem); position: relative; }
+.briefing::before { background: radial-gradient(circle, rgba(31,188,215,.18) 0 1px, transparent 1.5px); background-size: 24px 24px; content: ''; inset: 0; opacity: .6; position: absolute; }
+.briefing::after { background: linear-gradient(115deg, transparent 20%, rgba(8,111,220,.35), rgba(30,190,211,.16)); clip-path: polygon(18% 0, 100% 0, 100% 80%, 52% 100%); content: ''; inset: 0; position: absolute; }
+.brand, .briefing-copy, .architecture-strip { position: relative; z-index: 1; }
+.brand { align-items: center; display: flex; font-family: 'Manrope', sans-serif; gap: .7rem; }
+.brand span { align-items: center; background: white; border-radius: 9px; color: #10203b; display: flex; font-size: .72rem; height: 2.6rem; justify-content: center; width: 2.6rem; }
+.briefing-copy { max-width: 40rem; }
+.briefing .eyebrow { color: #66d7e9; }
+.briefing h1 { font-family: 'Manrope', sans-serif; font-size: clamp(2.8rem, 5.4vw, 5.4rem); letter-spacing: -.065em; line-height: 1.02; margin: 1.2rem 0 1.4rem; }
+.briefing p { color: #b7c7de; font-size: 1rem; line-height: 1.75; max-width: 34rem; }
+.control-grid { border-top: 1px solid rgba(255,255,255,.18); display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); margin-top: 2rem; padding-top: 1.4rem; }
+.control-grid strong, .control-grid span { display: block; }
+.control-grid strong { font-family: 'Manrope', sans-serif; font-size: 1.4rem; }
+.control-grid span { color: #93a7c4; font-size: .67rem; line-height: 1.4; margin-top: .2rem; }
+.architecture-strip { align-items: center; color: #a7b8d0; display: flex; font-size: .68rem; font-weight: 700; gap: .65rem; letter-spacing: .06em; }
+.architecture-strip i { background: #526681; height: 1px; width: 1.5rem; }
+.access-panel { align-items: center; background: #f7f9fc; display: flex; flex-direction: column; justify-content: center; padding: 2rem; }
+.access-card { background: white; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 70px rgba(24,50,84,.13); max-width: 31rem; padding: 2rem; width: 100%; }
+.card-heading { align-items: center; display: flex; gap: .9rem; }
+.card-heading h2 { font-family: 'Manrope', sans-serif; font-size: 1.65rem; letter-spacing: -.04em; margin: .2rem 0 0; }
+.security-mark { align-items: center; background: var(--blue-soft); border-radius: 10px; color: var(--blue); display: flex; font-weight: 800; height: 2.7rem; justify-content: center; width: 2.7rem; }
+.intro { color: var(--muted); font-size: .82rem; line-height: 1.6; margin: 1rem 0 1.35rem; }
+form { display: grid; gap: 1rem; }
+.field small { color: var(--red); font-size: .7rem; }
+.password-field { position: relative; }
+.password-field input { padding-right: 4rem; }
+.password-field button { background: transparent; border: 0; color: var(--blue); cursor: pointer; font-size: .7rem; font-weight: 800; position: absolute; right: .55rem; top: .9rem; }
+.submit { margin-top: .2rem; width: 100%; }
+.divider { align-items: center; color: #8490a3; display: flex; font-size: .65rem; gap: .7rem; margin: 1.5rem 0 .8rem; }
+.divider::before, .divider::after { background: var(--line); content: ''; flex: 1; height: 1px; }
+.accounts { display: grid; gap: .5rem; }
+.accounts button { align-items: center; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; padding: .65rem .75rem; text-align: left; }
+.accounts button:hover { border-color: #9dc4f8; background: #f3f8ff; }
+.accounts strong, .accounts small { display: block; }
+.accounts strong { font-size: .75rem; }
+.accounts small { color: var(--muted); font-size: .58rem; margin-top: .15rem; }
+.accounts b { color: var(--blue); font-size: .68rem; }
+.password-note { color: var(--muted); font-size: .67rem; margin-top: .85rem; text-align: center; }
+.password-note code { background: #eef2f7; border-radius: 4px; color: #334158; padding: .16rem .32rem; }
+footer { color: #738096; display: flex; font-size: .65rem; gap: .45rem; margin-top: 1.25rem; }
+@media (max-width: 900px) { .login-shell { grid-template-columns: 1fr; } .briefing { min-height: 42rem; } }
+@media (max-width: 520px) { .briefing { min-height: 35rem; padding: 1.4rem; } .briefing h1 { font-size: 2.6rem; } .access-panel { padding: 1rem; } .access-card { padding: 1.35rem; } }
+

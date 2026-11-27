@@ -31,12 +31,6 @@ public static class SeedDataRunner
         var seedOptions = scope.ServiceProvider.GetRequiredService<IOptions<SeedOptions>>();
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SeedData");
 
-        if (!seedOptions.Value.RunOnStartup)
-        {
-            logger.LogInformation("Seed data skipped (RunOnStartup=false).");
-            return;
-        }
-
         var hasMigrations = dbContext.Database.GetMigrations().Any();
         if (hasMigrations)
         {
@@ -49,6 +43,12 @@ public static class SeedDataRunner
         }
 
         await EnsureRowVersionDefaultsAsync(dbContext, cancellationToken);
+
+        if (!seedOptions.Value.RunOnStartup)
+        {
+            logger.LogInformation("Database migrations applied; demo seed data skipped (RunOnStartup=false).");
+            return;
+        }
 
         if (await dbContext.Users.AnyAsync(cancellationToken))
         {

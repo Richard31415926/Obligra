@@ -1,0 +1,38 @@
+<div class="page-heading"><div><div class="eyebrow">Governance queue</div><h1 class="page-title">Evidence Review Workspace</h1><p class="page-copy">Decide completion evidence with linked obligation context, recorded rationale and an explicit remediation loop.</p></div><div class="queue-stat panel"><span>AWAITING DECISION</span><strong>{{ queue().length }}</strong></div></div>
+
+@if (error()) { <div class="alert">{{ error() }}</div> }
+@if (message()) { <div class="success-message">{{ message() }}</div> }
+
+<section class="review-grid">
+  <article class="panel queue-panel">
+    <div class="panel-header"><h2>Pending Submissions</h2><span>OLDEST FIRST</span></div>
+    <div class="queue">
+      @for (item of queue(); track item.id) {
+        <button type="button" [class.selected]="item.id === selectedId()" (click)="selectedId.set(item.id)">
+          <div class="file-icon">PDF</div><span><strong>{{ item.obligationTitle }}</strong><small>{{ item.fileName }}</small><em>{{ item.submittedBy }} · {{ item.submittedAt | date:'dd MMM yyyy' }}</em></span><app-status-pill [value]="item.reviewStatus" />
+        </button>
+      }
+      @if (!loading() && !queue().length) { <div class="empty">The evidence review queue is clear.</div> }
+    </div>
+  </article>
+
+  <article class="panel decision-panel">
+    <div class="panel-header"><h2>Review Decision</h2><span>CONTROLLED COMPLETION</span></div>
+    @if (selected(); as item) {
+      <div class="context">
+        <div><span>LINKED OBLIGATION</span><a [routerLink]="['/obligations', item.obligationId]">{{ item.obligationTitle }} →</a></div>
+        <div><span>SUBMISSION</span><strong>{{ item.fileName }}</strong><small>{{ item.evidenceUri }}</small></div>
+        <div><span>SUBMITTED BY</span><strong>{{ item.submittedBy }}</strong><small>{{ item.submittedAt | date:'dd MMM yyyy, HH:mm' }}</small></div>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="review()">
+        <div class="decision-options"><label><input type="radio" value="Approved" formControlName="decision"><span><strong>Approve evidence</strong><small>Complete the linked cycle when domain rules allow.</small></span></label><label><input type="radio" value="Rejected" formControlName="decision"><span><strong>Reject and remediate</strong><small>Return the obligation to an actionable state.</small></span></label></div>
+        <div class="field"><label for="notes">Review notes</label><textarea class="textarea" id="notes" formControlName="notes" placeholder="Record the evidence assessment and decision rationale"></textarea></div>
+        @if (form.controls.decision.value === 'Rejected') { <div class="field"><label for="reason">Rejection reason</label><textarea class="textarea" id="reason" formControlName="rejectionReason" placeholder="State the remediation required before resubmission"></textarea></div> }
+        <button class="button" [class.danger]="form.controls.decision.value === 'Rejected'" type="submit" [disabled]="saving()">{{ saving() ? 'Persisting decision…' : 'Submit review decision' }}</button>
+      </form>
+    } @else { <div class="empty">Select a submission to inspect its obligation context and record a decision.</div> }
+  </article>
+</section>
+
+<section class="control-strip panel"><div><span>01</span><p><strong>Reviewer identity</strong> is persisted with every decision.</p></div><div><span>02</span><p><strong>Rejected submissions</strong> retain rationale and remediation history.</p></div><div><span>03</span><p><strong>Approved evidence</strong> drives server-side obligation state transitions.</p></div></section>
+

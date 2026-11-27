@@ -1,0 +1,30 @@
+flowchart TB
+  User[Enterprise user] --> CF[Amazon CloudFront]
+
+  subgraph Edge[Edge and web delivery]
+    CF -->|SPA assets| S3[(Private S3 bucket)]
+    CF -->|/api and /health| ALB[Application Load Balancer]
+  end
+
+  subgraph VPC[Two-AZ Amazon VPC]
+    subgraph Public[Public application subnets]
+      ALB --> ECS[ECS Fargate ASP.NET Core API]
+    end
+    subgraph Isolated[Isolated data subnets]
+      ECS --> RDS[(RDS PostgreSQL 17)]
+      ECS --> Redis[(ElastiCache Redis 7)]
+    end
+  end
+
+  ECS --> SQS[SQS event queue]
+  SQS --> DLQ[SQS dead-letter queue]
+  ECS --> Secrets[Secrets Manager]
+  ECS --> Logs[CloudWatch Logs]
+  ECR[ECR image repository] --> ECS
+
+  GitHub[GitHub Actions] -->|OIDC, no static AWS keys| IAM[IAM deployment role]
+  IAM --> CDK[AWS CDK / CloudFormation]
+  CDK --> VPC
+  GitHub --> ECR
+  GitHub --> S3
+  GitHub --> CF

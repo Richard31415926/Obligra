@@ -1,0 +1,36 @@
+<div class="page-heading">
+  <div><div class="eyebrow">Execution register</div><h1 class="page-title">Obligations</h1><p class="page-copy">Server-filtered execution records with owner, due logic, dependency and evidence context.</p></div>
+  <div class="portfolio-stat panel"><span>TRACKED ITEMS</span><strong>{{ result()?.totalCount ?? '—' }}</strong></div>
+</div>
+
+<section class="filter-bar panel">
+  <div class="search-box"><span>⌕</span><input class="input" [formControl]="search" placeholder="Search obligations and contracts"></div>
+  <select #statusFilter class="select" (change)="applyFilters(statusFilter.value, sortFilter.value)">
+    <option value="">All statuses</option><option>Active</option><option>InProgress</option><option>AwaitingEvidence</option><option>UnderReview</option><option>Satisfied</option><option>Overdue</option><option>AtRisk</option><option>Breached</option>
+  </select>
+  <select #sortFilter class="select" (change)="applyFilters(statusFilter.value, sortFilter.value)">
+    <option value="dueDate">Due date</option><option value="status">Status</option><option value="title">Title</option>
+  </select>
+</section>
+
+@if (error()) { <div class="alert">{{ error() }}</div> }
+<section class="panel table-panel">
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Obligation</th><th>Category</th><th>Status</th><th>Due</th><th>Owner</th><th>Controls</th><th>Risk</th></tr></thead>
+    <tbody>
+      @for (item of result()?.items ?? []; track item.id) {
+        <tr tabindex="0" (click)="open(item.id)" (keydown.enter)="open(item.id)">
+          <td><strong>{{ item.title }}</strong><small>{{ item.contractTitle }} · {{ item.counterpartyName }}</small></td>
+          <td>{{ item.category }}</td><td><app-status-pill [value]="item.status" /></td>
+          <td>{{ item.dueDate ? (item.dueDate | date:'dd MMM yyyy') : 'Event driven' }}</td><td>{{ item.ownerName }}</td>
+          <td><div class="controls">@if (item.requiresEvidence) { <span>EVIDENCE</span> } @if (item.isBlocked) { <span class="blocked">BLOCKED</span> }</div></td>
+          <td><div class="risk"><i [style.width.%]="(item.severityScore + item.impactScore) * 5"></i></div><small>{{ item.severityScore + item.impactScore }}/20</small></td>
+        </tr>
+      }
+    </tbody>
+  </table></div>
+  @if (loading()) { <div class="loading"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div> }
+  @if (!loading() && !(result()?.items?.length)) { <div class="empty">No obligations match the selected execution filters.</div> }
+  <footer><span>{{ result()?.totalCount ?? 0 }} records</span><div><button type="button" (click)="movePage(-1)" [disabled]="page() === 1">Previous</button><b>{{ page() }} / {{ result()?.totalPages ?? 1 }}</b><button type="button" (click)="movePage(1)" [disabled]="page() >= (result()?.totalPages ?? 1)">Next</button></div></footer>
+</section>
+

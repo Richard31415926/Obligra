@@ -109,4 +109,36 @@ public sealed class AdminController(
         var roles = Enum.GetNames<RoleName>();
         return Ok(roles);
     }
+
+    [HttpGet("operations/outbox")]
+    [Authorize(Policy = PermissionCatalog.FeatureFlagsWrite)]
+    public async Task<ActionResult<object>> GetOutboxOperations(CancellationToken cancellationToken)
+    {
+        var counts = await dbContext.OutboxMessages
+            .AsNoTracking()
+            .GroupBy(x => x.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToArrayAsync(cancellationToken);
+
+        var latest = await dbContext.OutboxMessages
+            .AsNoTracking()
+            .OrderByDescending(x => x.OccurredAt)
+            .Take(20)
+            .Select(x => new
+            {
+                x.Id,
+                x.EventType,
+                x.AggregateType,
+                x.AggregateId,
+                x.Status,
+                x.AttemptCount,
+                x.OccurredAt,
+                x.PublishedAt,
+                x.LastError,
+                x.CorrelationId
+            })
+            .ToArrayAsync(cancellationToken);
+
+        return Ok(new { counts, latest });
+    }
 }

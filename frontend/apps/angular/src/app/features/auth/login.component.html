@@ -1,0 +1,61 @@
+<main class="login-shell">
+  <section class="briefing">
+    <div class="brand"><span>OB</span><strong>Obligra</strong></div>
+    <div class="briefing-copy">
+      <div class="eyebrow">Contract obligation operations</div>
+      <h1>Turn contract language into accountable work.</h1>
+      <p>One operating system for obligations, evidence, exceptions, renewal exposure and audit-ready portfolio control.</p>
+
+      <div class="control-grid">
+        <article><strong>94.7%</strong><span>Portfolio satisfaction</span></article>
+        <article><strong>27</strong><span>Decisions due this week</span></article>
+        <article><strong>8</strong><span>Notice windows open</span></article>
+      </div>
+    </div>
+
+    <div class="architecture-strip">
+      <span>Angular</span><i></i><span>ASP.NET Core</span><i></i><span>PostgreSQL</span><i></i><span>AWS</span>
+    </div>
+  </section>
+
+  <section class="access-panel">
+    <div class="access-card">
+      <div class="card-heading">
+        <span class="security-mark">✓</span>
+        <div><div class="eyebrow">Controlled access</div><h2>Sign in to the workspace</h2></div>
+      </div>
+      <p class="intro">Use a seeded enterprise identity to evaluate permission-scoped workflows.</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="field">
+          <label for="email">Work email</label>
+          <input class="input" id="email" type="email" autocomplete="username" formControlName="email">
+          @if (form.controls.email.touched && form.controls.email.invalid) { <small>Enter a valid email address.</small> }
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input class="input" id="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" formControlName="password">
+            <button type="button" (click)="passwordVisible.set(!passwordVisible())">{{ passwordVisible() ? 'Hide' : 'Show' }}</button>
+          </div>
+        </div>
+
+        @if (error()) { <div class="alert">{{ error() }}</div> }
+        <button class="button submit" type="submit" [disabled]="loading()">{{ loading() ? 'Authenticating…' : 'Continue securely' }}</button>
+      </form>
+
+      <div class="divider"><span>Demo access profiles</span></div>
+      <div class="accounts">
+        @for (account of demoAccounts; track account.email) {
+          <button type="button" (click)="useAccount(account.email)">
+            <span><strong>{{ account.label }}</strong><small>{{ account.role }}</small></span><b>Use</b>
+          </button>
+        }
+      </div>
+      <div class="password-note">Shared demo password: <code>Obligra!2026</code></div>
+    </div>
+    <footer><span>Audit logging enabled</span><span>·</span><span>Session protected by JWT</span></footer>
+  </section>
+</main>
+

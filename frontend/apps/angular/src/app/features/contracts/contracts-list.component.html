@@ -1,0 +1,44 @@
+<div class="page-heading">
+  <div><div class="eyebrow">Contract portfolio</div><h1 class="page-title">Contracts</h1><p class="page-copy">Search and govern active agreements, ownership, renewal dates and obligation exposure.</p></div>
+  <div class="portfolio-stat panel"><span>PORTFOLIO RECORDS</span><strong>{{ result()?.totalCount ?? '—' }}</strong></div>
+</div>
+
+<section class="filter-bar panel">
+  <div class="search-box"><span>⌕</span><input class="input" [formControl]="search" placeholder="Search title, contract number or counterparty"></div>
+  <select #statusFilter class="select" (change)="applyFilters(statusFilter.value, riskFilter.value, sortFilter.value)">
+    <option value="">All statuses</option><option>Draft</option><option>PendingApproval</option><option>Active</option><option>Suspended</option><option>Expired</option>
+  </select>
+  <select #riskFilter class="select" (change)="applyFilters(statusFilter.value, riskFilter.value, sortFilter.value)">
+    <option value="">All risk tiers</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+  </select>
+  <select #sortFilter class="select" (change)="applyFilters(statusFilter.value, riskFilter.value, sortFilter.value)">
+    <option value="updatedAt">Recently updated</option><option value="expirationDate">Expiration date</option><option value="riskTier">Risk tier</option><option value="title">Contract title</option>
+  </select>
+</section>
+
+@if (error()) { <div class="alert">{{ error() }}</div> }
+
+<section class="panel table-panel">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Contract</th><th>Counterparty</th><th>Status</th><th>Risk</th><th>Expiration</th><th>Owner</th><th>Open work</th></tr></thead>
+      <tbody>
+        @for (contract of result()?.items ?? []; track contract.id) {
+          <tr tabindex="0" (click)="open(contract.id)" (keydown.enter)="open(contract.id)">
+            <td><strong>{{ contract.title }}</strong><small>{{ contract.contractNumber }} · {{ contract.contractType }}</small></td>
+            <td>{{ contract.counterpartyName }}</td>
+            <td><app-status-pill [value]="contract.status" /></td>
+            <td><app-status-pill [value]="contract.riskTier" /></td>
+            <td>{{ contract.expirationDate | date:'dd MMM yyyy' }}</td>
+            <td>{{ contract.ownerName }}</td>
+            <td><span class="work-count">{{ contract.openObligations }}</span>@if (contract.overdueObligations) { <b>{{ contract.overdueObligations }} overdue</b> }</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (loading()) { <div class="loading"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div> }
+  @if (!loading() && !(result()?.items?.length)) { <div class="empty">No contracts match the selected portfolio filters.</div> }
+  <footer><span>Showing {{ result()?.items?.length ?? 0 }} of {{ result()?.totalCount ?? 0 }}</span><div><button type="button" (click)="movePage(-1)" [disabled]="page() === 1">Previous</button><b>{{ page() }} / {{ result()?.totalPages ?? 1 }}</b><button type="button" (click)="movePage(1)" [disabled]="page() >= (result()?.totalPages ?? 1)">Next</button></div></footer>
+</section>
+

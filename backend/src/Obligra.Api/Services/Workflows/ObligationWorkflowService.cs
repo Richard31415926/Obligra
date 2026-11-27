@@ -5,6 +5,7 @@ using Obligra.Api.Domain.Enums;
 using Obligra.Api.DTOs.Evidence;
 using Obligra.Api.DTOs.Exceptions;
 using Obligra.Api.DTOs.Obligations;
+using Obligra.Api.Services.Messaging;
 
 namespace Obligra.Api.Services.Workflows;
 
@@ -75,6 +76,20 @@ public sealed class ObligationWorkflowService(
             }
         }
 
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.ContractActivated,
+            "Contract",
+            contract.Id,
+            new
+            {
+                contract.Id,
+                contract.ContractNumber,
+                contract.OwnerUserId,
+                ActivatedByUserId = actorUserId,
+                ActivatedAt = DateTimeOffset.UtcNow,
+                ObligationCount = contract.Obligations.Count
+            });
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await auditService.WriteAsync(
@@ -134,6 +149,20 @@ public sealed class ObligationWorkflowService(
         {
             obligation.Status = ObligationStatus.Overdue;
         }
+
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.ObligationStatusChanged,
+            "Obligation",
+            obligation.Id,
+            new
+            {
+                obligation.Id,
+                obligation.ContractId,
+                PreviousStatus = previousStatus,
+                CurrentStatus = obligation.Status,
+                request.CycleId,
+                ChangedByUserId = actorUserId
+            });
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -200,6 +229,20 @@ public sealed class ObligationWorkflowService(
             DueAt = obligation.DueDate?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)
         });
 
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.ObligationAssigned,
+            "Obligation",
+            obligation.Id,
+            new
+            {
+                obligation.Id,
+                obligation.ContractId,
+                AssignedUserId = request.AssignedUserId,
+                AssignedByUserId = actorUserId,
+                request.AssignmentRole,
+                request.IsPrimary
+            });
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await auditService.WriteAsync(
@@ -265,6 +308,20 @@ public sealed class ObligationWorkflowService(
                 ResourceId = submission.Id.ToString()
             });
         }
+
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.EvidenceSubmitted,
+            "EvidenceSubmission",
+            submission.Id,
+            new
+            {
+                submission.Id,
+                submission.ObligationId,
+                submission.ObligationCycleId,
+                submission.SubmittedByUserId,
+                submission.CurrentReviewerUserId,
+                submission.FileName
+            });
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -339,6 +396,20 @@ public sealed class ObligationWorkflowService(
             });
         }
 
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.EvidenceReviewed,
+            "EvidenceSubmission",
+            submission.Id,
+            new
+            {
+                submission.Id,
+                submission.ObligationId,
+                submission.ObligationCycleId,
+                Decision = request.Decision,
+                ReviewerUserId = actorUserId,
+                ReviewedAt = submission.ReviewedAt
+            });
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await auditService.WriteAsync(
@@ -385,6 +456,21 @@ public sealed class ObligationWorkflowService(
 
         dbContext.ExceptionRequests.Add(exceptionRequest);
         obligation.Status = ObligationStatus.AtRisk;
+
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.ExceptionRequested,
+            "ExceptionRequest",
+            exceptionRequest.Id,
+            new
+            {
+                exceptionRequest.Id,
+                exceptionRequest.ObligationId,
+                exceptionRequest.ObligationCycleId,
+                exceptionRequest.RequestedByUserId,
+                exceptionRequest.Type,
+                exceptionRequest.OriginalDueDate,
+                exceptionRequest.RequestedDueDate
+            });
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -477,6 +563,20 @@ public sealed class ObligationWorkflowService(
             ResourceId = exceptionRequest.Id.ToString()
         });
 
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.ExceptionReviewed,
+            "ExceptionRequest",
+            exceptionRequest.Id,
+            new
+            {
+                exceptionRequest.Id,
+                exceptionRequest.ObligationId,
+                Decision = request.Decision,
+                ApproverUserId = actorUserId,
+                exceptionRequest.NewDueDate,
+                exceptionRequest.ExpiresAt
+            });
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await auditService.WriteAsync(
@@ -501,6 +601,7 @@ public sealed class ObligationWorkflowService(
 
         foreach (var obligation in recurringObligations)
         {
+            var createdForObligation = 0;
             var cursor = obligation.Cycles.OrderByDescending(x => x.PeriodEnd).FirstOrDefault()?.PeriodEnd
                 ?? obligation.StartDate
                 ?? obligation.DueDate
@@ -529,6 +630,22 @@ public sealed class ObligationWorkflowService(
                 });
 
                 created++;
+                createdForObligation++;
+            }
+
+            if (createdForObligation > 0)
+            {
+                dbContext.EnqueueIntegrationEvent(
+                    IntegrationEventTypes.RecurringCyclesGenerated,
+                    "Obligation",
+                    obligation.Id,
+                    new
+                    {
+                        obligation.Id,
+                        obligation.ContractId,
+                        ThroughDate = throughDate,
+                        CreatedCount = createdForObligation
+                    });
             }
         }
 

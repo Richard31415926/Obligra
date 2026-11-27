@@ -1,0 +1,62 @@
+.app-frame { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  background: #0e192f;
+  color: #dce6f8;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.brand { align-items: center; display: flex; gap: .8rem; padding: 1.25rem 1.15rem .9rem; }
+.brand-mark { align-items: center; background: white; border-radius: 10px; color: #10203b; display: flex; font-family: 'Manrope', sans-serif; font-weight: 800; height: 2.6rem; justify-content: center; width: 2.6rem; }
+.brand strong, .brand span { display: block; }
+.brand strong { color: white; font-family: 'Manrope', sans-serif; }
+.brand span { color: #91a3c2; font-size: .72rem; margin-top: .1rem; }
+.surface-card { background: #1a2944; border: 1px solid #2c3e5d; border-radius: 10px; margin: .25rem .9rem 1rem; padding: .9rem; }
+.surface-card span { color: #7fa6e6; font-size: .61rem; font-weight: 800; letter-spacing: .12em; }
+.surface-card strong { color: white; display: block; font-size: .78rem; margin: .45rem 0; }
+.surface-card p { color: #a9b8ce; font-size: .68rem; line-height: 1.5; margin: 0; }
+nav { flex: 1; overflow-y: auto; padding: 0 .7rem 1rem; }
+.nav-label { color: #7184a3; font-size: .59rem; font-weight: 800; letter-spacing: .16em; padding: .65rem .55rem .4rem; text-transform: uppercase; }
+.nav-label.governance { margin-top: .8rem; }
+nav a { align-items: center; border-radius: 9px; color: #aebbd0; display: flex; gap: .7rem; margin: .15rem 0; padding: .65rem; }
+nav a:hover { background: rgba(255,255,255,.05); color: white; }
+nav a.active { background: #1463d7; color: white; box-shadow: 0 7px 20px rgba(0, 83, 204, .28); }
+.nav-glyph { align-items: center; border: 1px solid currentColor; border-radius: 6px; display: flex; flex: 0 0 1.8rem; font-size: .65rem; font-weight: 800; height: 1.8rem; justify-content: center; }
+nav strong, nav small { display: block; }
+nav strong { font-size: .79rem; }
+nav small { font-size: .61rem; margin-top: .12rem; opacity: .66; }
+.profile { align-items: center; border-top: 1px solid #293956; display: grid; gap: .65rem; grid-template-columns: auto 1fr auto; padding: 1rem; }
+.avatar { align-items: center; background: #d9e9ff; border-radius: 50%; color: #0750b7; display: flex; font-size: .7rem; font-weight: 800; height: 2.25rem; justify-content: center; width: 2.25rem; }
+.profile-copy { min-width: 0; }
+.profile-copy strong, .profile-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-copy strong { color: white; font-size: .76rem; }
+.profile-copy span { color: #8699b7; font-size: .6rem; margin-top: .15rem; }
+.profile button { background: transparent; border: 0; color: #9db0cc; cursor: pointer; font-size: 1rem; }
+main { min-width: 0; }
+.topbar { align-items: center; background: rgba(255,255,255,.88); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); display: flex; justify-content: space-between; min-height: 4.6rem; padding: .75rem 1.5rem; position: sticky; top: 0; z-index: 20; }
+.topbar strong { display: block; font-size: .82rem; margin-top: .15rem; }
+.topbar-label { color: #6d7a90; font-size: .59rem; font-weight: 800; letter-spacing: .14em; }
+.runtime { align-items: center; color: #59677d; display: flex; font-size: .7rem; gap: .55rem; }
+.health-dot { background: #17a873; border-radius: 50%; box-shadow: 0 0 0 4px #dff7ed; height: .46rem; width: .46rem; }
+.region { background: #f2f5f9; border: 1px solid var(--line); border-radius: 999px; padding: .35rem .6rem; }
+.content { display: block; padding: 1.4rem; }
+.mobile-menu { display: none; }
+.backdrop { display: none; }
+
+@media (max-width: 980px) {
+  .app-frame { grid-template-columns: 1fr; }
+  .sidebar { box-shadow: 16px 0 40px rgba(6,20,43,.25); left: 0; max-width: 17rem; position: fixed; transform: translateX(-105%); transition: transform 180ms ease; width: 86%; }
+  .sidebar.open { transform: translateX(0); }
+  .mobile-menu { background: #0e192f; border: 0; border-radius: 8px; color: white; display: block; height: 2.6rem; left: .8rem; position: fixed; top: .95rem; width: 2.6rem; z-index: 25; }
+  .backdrop { background: rgba(9,20,39,.42); border: 0; display: block; inset: 0; position: fixed; z-index: 26; }
+  .topbar { padding-left: 4.2rem; }
+}
+
+@media (max-width: 620px) {
+  .content { padding: .9rem; }
+  .runtime span:not(.health-dot) { display: none; }
+}
+

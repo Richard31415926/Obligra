@@ -8,6 +8,7 @@ using Obligra.Api.DTOs.Common;
 using Obligra.Api.DTOs.Renewals;
 using Obligra.Api.Security;
 using Obligra.Api.Services.Workflows;
+using Obligra.Api.Services.Messaging;
 
 namespace Obligra.Api.Controllers;
 
@@ -121,6 +122,20 @@ public sealed class RenewalsController(
         }
         renewal.LastReviewedAt = DateTimeOffset.UtcNow;
 
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.RenewalUpdated,
+            "RenewalRecord",
+            renewal.Id,
+            new
+            {
+                renewal.Id,
+                renewal.ContractId,
+                renewal.NegotiationStatus,
+                renewal.RenewalOwnerUserId,
+                renewal.NextAction,
+                UpdatedByUserId = currentUserAccessor.UserId
+            });
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await auditService.WriteAsync(
@@ -184,6 +199,18 @@ public sealed class RenewalsController(
         });
 
         renewal.LastReviewedAt = DateTimeOffset.UtcNow;
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.RenewalReviewed,
+            "RenewalRecord",
+            renewal.Id,
+            new
+            {
+                renewal.Id,
+                renewal.ContractId,
+                ReviewerUserId = actor,
+                request.Outcome,
+                ReviewedAt = renewal.LastReviewedAt
+            });
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await auditService.WriteAsync(

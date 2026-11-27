@@ -1,0 +1,64 @@
+<div class="app-frame">
+  <button class="mobile-menu" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle navigation">☰</button>
+
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="brand">
+      <div class="brand-mark">OB</div>
+      <div>
+        <strong>Obligra</strong>
+        <span>Obligation Operations</span>
+      </div>
+    </div>
+
+    <div class="surface-card">
+      <span>ACTIVE SURFACE</span>
+      <strong>Enterprise Control Plane</strong>
+      <p>Execution queues, contract governance and portfolio risk in one operating model.</p>
+    </div>
+
+    <nav aria-label="Primary navigation">
+      <div class="nav-label">Execution</div>
+      @for (item of executionItems; track item.route) {
+        <a [routerLink]="item.route" routerLinkActive="active" (click)="closeMenu()">
+          <span class="nav-glyph">{{ item.glyph }}</span>
+          <span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
+        </a>
+      }
+
+      <div class="nav-label governance">Governance</div>
+      @for (item of governanceItems; track item.route) {
+        <a [routerLink]="item.route" routerLinkActive="active" (click)="closeMenu()">
+          <span class="nav-glyph">{{ item.glyph }}</span>
+          <span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
+        </a>
+      }
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">{{ initials() }}</div>
+      <div class="profile-copy">
+        <strong>{{ user()?.fullName }}</strong>
+        <span>{{ user()?.roles?.[0] ?? 'Authenticated user' }}</span>
+      </div>
+      <button type="button" (click)="logout()" aria-label="Sign out">↗</button>
+    </div>
+  </aside>
+
+  @if (menuOpen()) { <button class="backdrop" type="button" (click)="closeMenu()" aria-label="Close navigation"></button> }
+
+  <main>
+    <header class="topbar">
+      <div>
+        <span class="topbar-label">OPERATING ENVIRONMENT</span>
+        <strong>Demo Enterprise · APAC</strong>
+      </div>
+      <div class="runtime">
+        <span class="health-dot"></span>
+        <span>Controls enforced</span>
+        <span class="region">AWS ap-southeast-2</span>
+      </div>
+    </header>
+    <section class="content"><router-outlet /></section>
+  </main>
+</div>
+

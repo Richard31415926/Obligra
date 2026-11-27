@@ -1,0 +1,18 @@
+@use '../contracts/contract-detail.component.scss';
+.success-message { background: var(--green-soft); border: 1px solid #b4e6ce; border-radius: 8px; color: #0c754b; font-size: .75rem; margin-bottom: 1rem; padding: .75rem; }
+.record-head .eyebrow a { color: inherit; text-decoration: underline; }
+.tags { display: flex; gap: .4rem; }
+.tags > span { background: var(--blue-soft); border-radius: 999px; color: var(--blue); font-size: .58rem; font-weight: 800; padding: .3rem .5rem; }
+.controls-grid { display: grid; gap: .8rem; grid-template-columns: 1fr 1fr; padding: 1rem; }
+.controls-grid > div { background: #f7f9fc; border: 1px solid var(--line); border-radius: 8px; padding: .8rem; }
+.controls-grid span { color: #6e7b91; font-size: .56rem; font-weight: 800; letter-spacing: .1em; }
+.controls-grid p { color: #445168; font-size: .7rem; line-height: 1.55; margin: .35rem 0 0; }
+.dependencies { border-top: 1px solid var(--line); padding: .5rem 1rem; }
+.dependencies a { align-items: center; border-top: 1px solid var(--line); display: flex; justify-content: space-between; padding: .7rem 0; }.dependencies a:first-child { border-top: 0; }
+.dependencies strong, .dependencies small { display: block; }.dependencies strong { font-size: .7rem; }.dependencies small { color: var(--muted); font-size: .58rem; margin-top: .15rem; }.dependencies > p { color: var(--muted); font-size: .7rem; }
+.action-card form { display: grid; gap: .8rem; padding: 1rem; }.action-card .button { width: 100%; }
+.new-comment { display: grid; gap: .6rem; padding: 1rem; }.new-comment .textarea { min-height: 4.5rem; }.new-comment .button { justify-self: end; }
+.comments { border-top: 1px solid var(--line); padding: .2rem 1rem .8rem; }.comments > div { border-top: 1px solid var(--line); padding: .7rem 0; }.comments > div:first-child { border-top: 0; }
+.comments strong { font-size: .68rem; }.comments time { color: var(--muted); float: right; font-size: .57rem; }.comments p { color: #526076; font-size: .67rem; line-height: 1.45; margin: .3rem 0 0; }
+@media (max-width: 620px) { .controls-grid { grid-template-columns: 1fr; } }
+

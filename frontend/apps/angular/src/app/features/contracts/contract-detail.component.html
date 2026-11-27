@@ -1,0 +1,73 @@
+<a class="back" routerLink="/contracts">← Contract portfolio</a>
+@if (error()) { <div class="alert">{{ error() }}</div> }
+
+@if (contract(); as contract) {
+  <section class="record-head panel">
+    <div class="record-title">
+      <div class="eyebrow">{{ contract.contractNumber }} · {{ contract.contractType }}</div>
+      <h1 class="page-title">{{ contract.title }}</h1>
+      <p>{{ contract.summary }}</p>
+      <div class="tags"><app-status-pill [value]="contract.status" /><app-status-pill [value]="contract.riskTier" />@for (tag of contract.tags; track tag.name) { <span>{{ tag.name }}</span> }</div>
+    </div>
+    <aside>
+      <span>COUNTERPARTY</span><strong>{{ contract.counterpartyName }}</strong>
+      <dl><div><dt>Owner</dt><dd>{{ contract.ownerName }}</dd></div><div><dt>Jurisdiction</dt><dd>{{ contract.governingRegion }}</dd></div></dl>
+    </aside>
+  </section>
+
+  <section class="date-strip panel">
+    <div><span>EFFECTIVE DATE</span><strong>{{ contract.effectiveDate | date:'dd MMM yyyy' }}</strong></div>
+    <div><span>EXPIRATION DATE</span><strong>{{ contract.expirationDate | date:'dd MMM yyyy' }}</strong></div>
+    <div><span>NOTICE PERIOD</span><strong>{{ contract.noticePeriodDays }} days</strong></div>
+    <div><span>AUTO RENEWAL</span><strong>{{ contract.autoRenew ? 'Enabled' : 'Disabled' }}</strong></div>
+  </section>
+
+  <section class="detail-grid">
+    <div class="primary-column">
+      <article class="panel">
+        <div class="panel-header"><h2>Linked Obligations</h2><span>{{ contract.obligations.length }} TRACKED</span></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Obligation</th><th>Status</th><th>Owner</th><th>Due</th></tr></thead><tbody>
+          @for (item of contract.obligations; track item.id) {
+            <tr [routerLink]="['/obligations', item.id]"><td><strong>{{ item.title }}</strong></td><td><app-status-pill [value]="item.status" /></td><td>{{ item.ownerName }}</td><td>{{ item.dueDate ? (item.dueDate | date:'dd MMM yyyy') : 'Event driven' }}</td></tr>
+          }
+        </tbody></table></div>
+      </article>
+
+      <article class="panel timeline-panel">
+        <div class="panel-header"><h2>Contract Timeline</h2><span>AUDIT PERSISTED</span></div>
+        <div class="timeline">
+          @for (item of contract.timeline.slice(0, 12); track item.timestamp + item.type) {
+            <div><i></i><time>{{ item.timestamp | date:'dd MMM yyyy, HH:mm' }}</time><section><strong>{{ item.type }}</strong><span>{{ item.actorName }}</span><p>{{ item.description }}</p></section></div>
+          }
+        </div>
+      </article>
+    </div>
+
+    <aside class="side-column">
+      <article class="panel renewal-card">
+        <div class="panel-header"><h2>Renewal Control</h2><span>{{ contract.autoRenew ? 'AUTO' : 'MANUAL' }}</span></div>
+        <div class="card-body"><strong>{{ contract.renewalTerms }}</strong><p>{{ contract.renewalRiskNotes || 'No active renewal risk notes recorded.' }}</p></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header"><h2>Documents & Versions</h2><span>CONTROLLED</span></div>
+        <div class="documents">
+          @for (document of contract.documents; track document.id) { <div><span class="file">DOC</span><span><strong>{{ document.fileName }}</strong><small>{{ document.documentType }} · {{ document.uploadedAt | date:'dd MMM yyyy' }}</small></span></div> }
+        </div>
+        <div class="versions">
+          @for (version of contract.versions; track version.versionNumber) { <div><b>v{{ version.versionNumber }}</b><span>{{ version.changeSummary }}</span>@if (version.isCurrent) { <em>CURRENT</em> }</div> }
+        </div>
+      </article>
+
+      <article class="panel exposure-card">
+        <div class="panel-header"><h2>Service Credit Exposure</h2><span>{{ contract.serviceCreditEvents.length }} EVENTS</span></div>
+        @for (event of contract.serviceCreditEvents; track event.id) {
+          <div class="exposure"><span><strong>{{ event.description }}</strong><small>{{ event.eventDate | date:'dd MMM yyyy' }} · {{ event.severity }}</small></span><b>{{ event.amount | currency:'AUD':'symbol':'1.0-0' }}</b></div>
+        } @empty { <div class="empty">No service-credit exposure recorded.</div> }
+      </article>
+    </aside>
+  </section>
+} @else if (!error()) {
+  <div class="panel loading-state"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+}
+

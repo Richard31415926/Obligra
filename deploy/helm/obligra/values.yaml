@@ -1,0 +1,89 @@
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+images:
+  api:
+    repository: ghcr.io/richard31415926/obligra-api
+    tag: latest
+    pullPolicy: IfNotPresent
+  web:
+    repository: ghcr.io/richard31415926/obligra-web
+    tag: latest
+    pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: ""
+  workloadIdentityClientId: ""
+
+api:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 200m
+      memory: 384Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+web:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+
+config:
+  aspnetcoreEnvironment: Production
+  apiInternalBaseUrl: ""
+  allowedOrigin: https://obligra.example.com
+  jwtIssuer: obligra-api
+  jwtAudience: obligra-web
+  serviceBusNamespace: ""
+  serviceBusTopic: obligra-domain-events
+  seedOnStartup: false
+
+secrets:
+  existingSecret: obligra-runtime-secrets
+
+secretProvider:
+  enabled: false
+  keyVaultName: ""
+  tenantId: ""
+  objects:
+    postgresConnectionString: postgres-connection-string
+    redisConnectionString: redis-connection-string
+    jwtSigningKey: jwt-signing-key
+
+gateway:
+  enabled: true
+  className: azure-alb-external
+  host: obligra.example.com
+  sectionName: http
+
+networkPolicy:
+  enabled: true
+  gatewayNamespace: azure-alb-system
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+topologySpreadConstraints:
+  enabled: true

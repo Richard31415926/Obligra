@@ -8,6 +8,7 @@ using Obligra.Api.Domain.Enums;
 using Obligra.Api.DTOs.Common;
 using Obligra.Api.DTOs.Contracts;
 using Obligra.Api.Security;
+using Obligra.Api.Services.Messaging;
 using Obligra.Api.Services.Workflows;
 
 namespace Obligra.Api.Controllers;
@@ -296,6 +297,20 @@ public sealed class ContractsController(
             SnapshotJson = "{}"
         });
 
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.ContractCreated,
+            "Contract",
+            contract.Id,
+            new
+            {
+                contract.Id,
+                contract.ContractNumber,
+                contract.Title,
+                contract.CounterpartyId,
+                contract.OwnerUserId,
+                contract.RiskTier
+            });
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await auditService.WriteAsync(
@@ -334,6 +349,20 @@ public sealed class ContractsController(
         contract.NoticePeriodDays = request.NoticePeriodDays;
         contract.Summary = request.Summary;
         contract.RenewalRiskNotes = request.RenewalRiskNotes;
+
+        dbContext.EnqueueIntegrationEvent(
+            IntegrationEventTypes.ContractUpdated,
+            "Contract",
+            contract.Id,
+            new
+            {
+                contract.Id,
+                contract.ContractNumber,
+                contract.Status,
+                contract.RiskTier,
+                contract.OwnerUserId,
+                UpdatedByUserId = currentUserAccessor.UserId
+            });
 
         await dbContext.SaveChangesAsync(cancellationToken);
 

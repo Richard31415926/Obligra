@@ -33,6 +33,7 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<ContractTag> ContractTags => Set<ContractTag>();
     public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -122,6 +123,14 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
             .HasIndex(x => x.Key)
             .IsUnique();
 
+        modelBuilder.Entity<OutboxMessage>()
+            .HasIndex(x => new { x.Status, x.NextAttemptAt, x.OccurredAt });
+        modelBuilder.Entity<OutboxMessage>()
+            .HasIndex(x => new { x.AggregateType, x.AggregateId, x.OccurredAt });
+        modelBuilder.Entity<OutboxMessage>()
+            .Property(x => x.PayloadJson)
+            .HasColumnType("jsonb");
+
         modelBuilder.Entity<Contract>()
             .HasOne(x => x.Counterparty)
             .WithMany(x => x.Contracts)
@@ -187,19 +196,10 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
                 continue;
             }
 
-            var rowVersion = modelBuilder.Entity(entityType.ClrType)
-                .Property(nameof(EntityBase.RowVersion));
-
-            if (Database.IsRelational())
-            {
-                rowVersion.IsRowVersion();
-            }
-            else
-            {
-                // Avoid in-memory provider concurrency exceptions caused by byte[] rowversion conventions.
-                rowVersion.IsConcurrencyToken(false);
-                rowVersion.ValueGeneratedNever();
-            }
+            modelBuilder.Entity(entityType.ClrType)
+                .Property(nameof(EntityBase.RowVersion))
+                .IsConcurrencyToken()
+                .ValueGeneratedNever();
         }
     }
 
@@ -224,6 +224,7 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
         foreach (var entry in entries)
         {
             entry.Entity.UpdatedAt = DateTimeOffset.UtcNow;
+            entry.Entity.RowVersion = Guid.NewGuid().ToByteArray();
             if (entry.State == EntityState.Added)
             {
                 entry.Entity.CreatedAt = DateTimeOffset.UtcNow;

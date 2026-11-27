@@ -1,0 +1,112 @@
+name: Deploy AWS
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Deployment stage
+        required: true
+        default: demo
+        type: choice
+        options: [demo, prod]
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - frontend/apps/angular/**
+      - infrastructure/aws/**
+      - .github/workflows/deploy-aws.yml
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: obligra-aws-${{ inputs.stage || 'demo' }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-2
+  DEPLOY_STAGE: ${{ inputs.stage || 'demo' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.stage || 'demo' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            infrastructure/aws/package-lock.json
+            frontend/apps/angular/package-lock.json
+
+      - name: Configure AWS credentials through GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install infrastructure dependencies
+        working-directory: infrastructure/aws
+        run: npm ci
+
+      - name: Validate and deploy AWS foundation
+        working-directory: infrastructure/aws
+        run: |
+          npm run build
+          npx cdk deploy "Obligra-${DEPLOY_STAGE}-Foundation" \
+            --require-approval never \
+            -c stage="${DEPLOY_STAGE}"
+
+      - name: Resolve ECR repository
+        id: foundation
+        run: |
+          REPOSITORY_URI=$(aws cloudformation describe-stacks \
+            --stack-name "Obligra-${DEPLOY_STAGE}-Foundation" \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiRepositoryUri'].OutputValue" \
+            --output text)
+          echo "repository_uri=${REPOSITORY_URI}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and publish ASP.NET Core image
+        env:
+          REPOSITORY_URI: ${{ steps.foundation.outputs.repository_uri }}
+        run: |
+          aws ecr get-login-password --region "${AWS_REGION}" | \
+            docker login --username AWS --password-stdin "${REPOSITORY_URI%/*}"
+          docker buildx build \
+            --platform linux/amd64 \
+            --file backend/src/Obligra.Api/Dockerfile \
+            --tag "${REPOSITORY_URI}:${GITHUB_SHA}" \
+            --tag "${REPOSITORY_URI}:latest" \
+            --push .
+
+      - name: Deploy application plane
+        working-directory: infrastructure/aws
+        run: |
+          npx cdk deploy "Obligra-${DEPLOY_STAGE}-Application" \
+            --require-approval never \
+            -c stage="${DEPLOY_STAGE}" \
+            -c imageTag="${GITHUB_SHA}"
+
+      - name: Build Angular production client
+        working-directory: frontend/apps/angular
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish Angular assets and invalidate CloudFront
+        run: |
+          STACK="Obligra-${DEPLOY_STAGE}-Application"
+          BUCKET=$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='WebBucketName'].OutputValue" --output text)
+          DISTRIBUTION=$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue" --output text)
+          URL=$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='ApplicationUrl'].OutputValue" --output text)
+          aws s3 sync frontend/apps/angular/dist/angular/browser "s3://${BUCKET}" --delete --cache-control "public,max-age=31536000,immutable" --exclude index.html
+          aws s3 cp frontend/apps/angular/dist/angular/browser/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache,no-store,must-revalidate"
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*"
+          echo "### Deployment complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "Application: ${URL}" >> "$GITHUB_STEP_SUMMARY"
+

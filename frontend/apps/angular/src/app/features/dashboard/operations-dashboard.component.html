@@ -1,0 +1,55 @@
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Operations surface</div>
+    <h1 class="page-title">Execution Workboard</h1>
+    <p class="page-copy">Prioritised work for obligation owners and contract operators managing due dates, evidence handoffs, recurring cycles and approved exceptions.</p>
+  </div>
+  <div class="queue-posture panel">
+    <span>QUEUE POSTURE</span>
+    <div><b>Due soon</b><b>Evidence bound</b><b>Exception aware</b></div>
+  </div>
+</div>
+
+@if (error()) { <div class="alert">{{ error() }} <button type="button" (click)="load()">Retry</button></div> }
+
+@if (data(); as workspace) {
+  <section class="metrics">
+    <app-metric-card label="Due soon" [value]="workspace.myDueSoonCount" detail="Inside the next 14 days" />
+    <app-metric-card label="Overdue" [value]="workspace.myOverdueCount" detail="Requires immediate action" tone="danger" />
+    <app-metric-card label="Evidence reviews" [value]="workspace.pendingEvidenceReviews" detail="Awaiting reviewer decision" />
+    <app-metric-card label="Open exceptions" [value]="workspace.openExceptionRequests" detail="Pending manager response" />
+  </section>
+
+  <section class="workspace-grid">
+    <article class="panel work-queue">
+      <div class="panel-header"><h2>Next Assigned Work</h2><span>OWNER QUEUE</span></div>
+      @if (workspace.nextItems.length) {
+        <div class="queue-list">
+          @for (item of workspace.nextItems; track item.obligationId) {
+            <a [routerLink]="['/obligations', item.obligationId]">
+              <div class="priority">{{ $index + 1 < 10 ? '0' + ($index + 1) : $index + 1 }}</div>
+              <div class="work-copy"><strong>{{ item.title }}</strong><span>{{ item.contractTitle }}</span></div>
+              <app-status-pill [value]="item.status" />
+              <time>{{ item.dueDate ? (item.dueDate | date:'dd MMM yyyy') : 'No fixed date' }}</time>
+              <span class="open">Open →</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="empty">No assigned work matches the current operating horizon.</div>
+      }
+    </article>
+
+    <aside class="panel control-panel">
+      <div class="panel-header"><h2>Workflow Controls</h2><span>SERVER ENFORCED</span></div>
+      <div class="controls">
+        <article><div class="control-number">01</div><div><strong>Evidence-driven completion</strong><p>Evidence-required obligations cannot close until reviewer approval is persisted.</p></div></article>
+        <article><div class="control-number">02</div><div><strong>Independent recurring cycles</strong><p>Monthly and quarterly instances retain cycle-specific due dates and status.</p></div></article>
+        <article><div class="control-number">03</div><div><strong>Exception governance</strong><p>Extensions affect effective due logic only after an authorised decision.</p></div></article>
+      </div>
+    </aside>
+  </section>
+} @else {
+  <section class="metrics">@for (item of [1,2,3,4]; track item) { <div class="panel loading-card"><div class="skeleton"></div></div> }</section>
+}
+
