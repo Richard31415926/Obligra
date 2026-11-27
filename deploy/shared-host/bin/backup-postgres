@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+root="${PORTFOLIO_ROOT:-/opt/portfolio}"
+backup_dir="$root/backups/postgres"
+platform_env="$root/secrets/platform.env"
+
+set -a
+# shellcheck disable=SC1090
+source "$platform_env"
+set +a
+
+install -d -m 0700 "$backup_dir"
+timestamp=$(date -u +%Y%m%dT%H%M%SZ)
+temporary="$backup_dir/.portfolio-$timestamp.sql.gz.tmp"
+destination="$backup_dir/portfolio-$timestamp.sql.gz"
+
+umask 077
+docker exec \
+  -e PGPASSWORD="$POSTGRES_ADMIN_PASSWORD" \
+  portfolio-postgres \
+  pg_dumpall -U "$POSTGRES_ADMIN_USER" | gzip -9 > "$temporary"
+mv "$temporary" "$destination"
+find "$backup_dir" -type f -name 'portfolio-*.sql.gz' -mtime +7 -delete
+
+echo "Created $destination"

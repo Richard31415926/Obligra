@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+slug="${1:-}"
+if [[ ! "$slug" =~ ^[a-z][a-z0-9-]{1,30}$ ]]; then
+  echo "Usage: deploy-app <lowercase-app-slug>" >&2
+  exit 64
+fi
+
+root="${PORTFOLIO_ROOT:-/opt/portfolio}"
+app_dir="$root/apps/$slug"
+platform_env="$root/secrets/platform.env"
+runtime_env="$app_dir/runtime.env"
+release_env="$app_dir/release.env"
+compose_file="$app_dir/compose.yml"
+route_file="$root/routes/$slug.caddy"
+
+for required in "$platform_env" "$release_env" "$compose_file" "$route_file"; do
+  if [[ ! -s "$required" ]]; then
+    echo "Required deployment file is missing: $required" >&2
+    exit 65
+  fi
+done
+
+lock_dir="$root/.deploy-lock"
+for attempt in {1..60}; do
+  if mkdir "$lock_dir" 2>/dev/null; then
+    break
+  fi
+  if [[ "$attempt" -eq 60 ]]; then
+    echo "Another portfolio deployment still holds $lock_dir." >&2
+    exit 75
+  fi
+  sleep 5
+done
+trap 'rmdir "$lock_dir"' EXIT
+
+set -a
+# shellcheck disable=SC1090
+source "$platform_env"
+
+if [[ ! -s "$runtime_env" ]]; then
+  db_identifier="${slug//-/_}"
+  umask 077
+  cat > "$runtime_env" <<EOF
+APP_SLUG=${slug}
+APP_DB_NAME=${db_identifier}
+APP_DB_USER=${db_identifier}
+APP_DB_PASSWORD=$(openssl rand -hex 24)
+JWT_SIGNING_KEY=$(openssl rand -hex 48)
+REDIS_PASSWORD=${REDIS_PASSWORD}
+EOF
+fi
+
+# shellcheck disable=SC1090
+source "$runtime_env"
+# shellcheck disable=SC1090
+source "$release_env"
+set +a
+
+if [[ "${APP_DATABASE_ENABLED:-true}" == "true" ]]; then
+  for attempt in {1..30}; do
+    if docker exec portfolio-postgres pg_isready -U "$POSTGRES_ADMIN_USER" -d postgres >/dev/null 2>&1; then
+      break
+    fi
+    if [[ "$attempt" -eq 30 ]]; then
+      echo "Shared PostgreSQL did not become ready." >&2
+      exit 70
+    fi
+    sleep 2
+  done
+
+  docker exec -i \
+    -e PGPASSWORD="$POSTGRES_ADMIN_PASSWORD" \
+    portfolio-postgres \
+    psql -v ON_ERROR_STOP=1 \
+      -U "$POSTGRES_ADMIN_USER" \
+      -d postgres \
+      -v app_user="$APP_DB_USER" \
+      -v app_password="$APP_DB_PASSWORD" \
+      -v app_db="$APP_DB_NAME" <<'SQL'
+SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'app_user', :'app_password')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_user') \gexec
+SELECT format('CREATE DATABASE %I OWNER %I', :'app_db', :'app_user')
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'app_db') \gexec
+SELECT format('GRANT ALL PRIVILEGES ON DATABASE %I TO %I', :'app_db', :'app_user') \gexec
+SQL
+fi
+
+compose=(docker compose --project-name "$slug" --env-file "$runtime_env" --env-file "$release_env" -f "$compose_file")
+"${compose[@]}" config --quiet
+if [[ "${SKIP_IMAGE_PULL:-false}" != "true" ]]; then
+  "${compose[@]}" pull
+fi
+"${compose[@]}" up -d --remove-orphans --wait --wait-timeout 180
+
+docker exec portfolio-caddy caddy validate --config /etc/caddy/Caddyfile
+docker exec portfolio-caddy caddy reload --config /etc/caddy/Caddyfile
+docker image prune --all --force --filter "until=168h" >/dev/null
+
+echo "$slug deployed successfully."
