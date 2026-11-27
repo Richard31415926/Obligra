@@ -1,5 +1,5 @@
 {
-  "app": "npx tsx bin/obligra.ts",
+  "app": "node --import tsx bin/obligra.ts",
   "context": {
     "stage": "demo",
     "imageTag": "latest",
