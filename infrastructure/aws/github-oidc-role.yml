@@ -37,6 +37,7 @@ Resources:
                   - !Sub repo:${GitHubOwner}/${GitHubRepository}:ref:refs/heads/main
                   - !Sub repo:${GitHubOwner}/${GitHubRepository}:environment:demo
                   - !Sub repo:${GitHubOwner}/${GitHubRepository}:environment:prod
+                  - !Sub repo:${GitHubOwner}/${GitHubRepository}:environment:shared-demo
       Policies:
         - PolicyName: ObligraDeploymentAccess
           PolicyDocument:
@@ -51,6 +52,12 @@ Resources:
                 Action:
                   - sts:GetCallerIdentity
                   - cloudformation:DescribeStacks
+                Resource: '*'
+              - Sid: InspectLightsailCatalog
+                Effect: Allow
+                Action:
+                  - lightsail:GetBlueprints
+                  - lightsail:GetBundles
                 Resource: '*'
               - Sid: PublishContainerImages
                 Effect: Allow

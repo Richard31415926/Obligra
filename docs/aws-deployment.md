@@ -1,6 +1,8 @@
-# AWS Deployment Runbook
+# AWS Production Reference Deployment
 
 Obligra's AWS reference deployment targets `ap-southeast-2` and uses AWS CDK to provision a two-AZ VPC, ECS Fargate, an Application Load Balancer, RDS PostgreSQL 17, ElastiCache Redis 7, SQS with a dead-letter queue, ECR, Secrets Manager, S3 and CloudFront.
+
+This architecture is retained as the production reference and is intentionally independent from the fixed-price [shared portfolio demo host](shared-demo-host.md).
 
 The deployment workflow uses GitHub Actions OIDC. No long-lived AWS access key is stored in GitHub.
 

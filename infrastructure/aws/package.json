@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "build": "tsc --noEmit",
-    "synth": "cdk synth",
+    "synth": "npm run synth:production && npm run synth:demo-host",
+    "synth:production": "cdk synth",
+    "synth:demo-host": "cdk synth --app 'node --import tsx bin/shared-demo.ts'",
     "diff": "cdk diff",
     "test": "vitest run"
   },

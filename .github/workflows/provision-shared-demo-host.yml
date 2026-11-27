@@ -1,0 +1,102 @@
+name: Provision Shared Demo Host
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: Fixed-price Lightsail bundle
+        required: true
+        default: medium_3_0
+        type: choice
+        options:
+          - small_3_0
+          - medium_3_0
+      key_pair_name:
+        description: Existing Lightsail key pair name used by GitHub deployments
+        required: true
+        type: string
+      automatic_snapshots:
+        description: Enable billable seven-day Lightsail snapshots
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: portfolio-shared-demo-host
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    environment: shared-demo
+    env:
+      AWS_REGION: ap-southeast-2
+      BUNDLE_ID: ${{ inputs.bundle_id }}
+      KEY_PAIR_NAME: ${{ inputs.key_pair_name }}
+      SNAPSHOTS_ENABLED: ${{ inputs.automatic_snapshots }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: infrastructure/aws/package-lock.json
+
+      - name: Configure AWS credentials through GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install and validate CDK
+        working-directory: infrastructure/aws
+        run: |
+          npm ci
+          npm run build
+
+      - name: Resolve active Lightsail catalog entries
+        id: catalog
+        run: |
+          BLUEPRINT_ID=$(aws lightsail get-blueprints \
+            --query "blueprints[?starts_with(blueprintId, 'ubuntu_24') && isActive == \`true\`].blueprintId | [0]" \
+            --output text)
+          ACTIVE_BUNDLE=$(aws lightsail get-bundles \
+            --query "bundles[?bundleId == '${BUNDLE_ID}' && isActive == \`true\`].bundleId | [0]" \
+            --output text)
+          test -n "$BLUEPRINT_ID"
+          test "$BLUEPRINT_ID" != "None"
+          test "$ACTIVE_BUNDLE" = "$BUNDLE_ID"
+          echo "blueprint_id=${BLUEPRINT_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Provision retained shared host
+        working-directory: infrastructure/aws
+        run: |
+          npx cdk deploy Portfolio-SharedDemoHost \
+            --app "node --import tsx bin/shared-demo.ts" \
+            --require-approval never \
+            -c demoHostBundle="${BUNDLE_ID}" \
+            -c demoHostBlueprint="${{ steps.catalog.outputs.blueprint_id }}" \
+            -c demoHostKeyPairName="${KEY_PAIR_NAME}" \
+            -c demoHostSnapshots="${SNAPSHOTS_ENABLED}"
+
+      - name: Publish connection details
+        run: |
+          IP_ADDRESS=$(aws cloudformation describe-stacks \
+            --stack-name Portfolio-SharedDemoHost \
+            --query "Stacks[0].Outputs[?OutputKey=='StaticIpAddress'].OutputValue" \
+            --output text)
+          MONTHLY_USD=$(aws cloudformation describe-stacks \
+            --stack-name Portfolio-SharedDemoHost \
+            --query "Stacks[0].Outputs[?OutputKey=='EstimatedMonthlyComputeUsd'].OutputValue" \
+            --output text)
+          {
+            echo "### Shared demo host ready"
+            echo "Static IP: \`${IP_ADDRESS}\`"
+            echo "Base Lightsail bundle: approximately USD ${MONTHLY_USD}/month"
+            echo "Wait for \`/var/lib/portfolio-bootstrap-complete\` before the first app deployment."
+          } >> "$GITHUB_STEP_SUMMARY"

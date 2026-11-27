@@ -36,20 +36,28 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      setIsLoading(false);
-      return;
-    }
+    let cancelled = false;
 
-    try {
-      const parsed = JSON.parse(raw) as AuthState;
-      setState(parsed);
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } finally {
+    queueMicrotask(() => {
+      if (cancelled) {
+        return;
+      }
+
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          setState(JSON.parse(raw) as AuthState);
+        } catch {
+          window.localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+
       setIsLoading(false);
-    }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

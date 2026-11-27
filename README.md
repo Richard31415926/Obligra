@@ -37,6 +37,7 @@ Obligra closes that gap by giving teams a system of record for:
 - Dockerized local stack with PostgreSQL and Redis
 - Angular 22 reference client with signals, standalone components, lazy routes, reactive forms, guards, interceptors, and strict TypeScript
 - AWS deployment reference with CloudFront, private S3, ECS Fargate, RDS, ElastiCache, SQS/DLQ, ECR, Secrets Manager, CDK, and GitHub OIDC
+- Fixed-price shared Lightsail demo host with Caddy, Docker Compose, per-application database isolation, server-generated secrets, and multi-repository deployment support
 - Transactional outbox delivery with AWS SQS and Azure Service Bus transport adapters
 - Workflow-focused backend, frontend, infrastructure, and browser smoke coverage
 
@@ -199,7 +200,7 @@ Key entities implemented:
 - Financial exposure is visible in contract detail and management views
 - Portfolio dashboard surfaces concentration and trend
 
-## Architecture
+## Production Reference Architecture
 
 ```mermaid
 flowchart LR
@@ -266,6 +267,8 @@ flowchart LR
 ```
 
 AWS source: [diagrams/aws-architecture.mmd](diagrams/aws-architecture.mmd). Application source: [diagrams/architecture.mmd](diagrams/architecture.mmd).
+
+The production reference is intentionally separate from the [shared low-cost demo architecture](docs/shared-demo-host.md). Production demonstrates managed AWS service boundaries, scaling and failure isolation. The demo host demonstrates cost-aware operations by running multiple .NET, Java and TypeScript portfolio applications on one fixed-price Lightsail instance behind Caddy.
 
 ## ER Diagram
 
@@ -349,6 +352,7 @@ Source: [diagrams/erd.mmd](diagrams/erd.mmd)
 - SQS with dead-letter queue and Secrets Manager
 - GitHub Actions OIDC deployment without static AWS keys
 - Autoscaling, health checks, deployment circuit breaker, and CloudWatch logs
+- Lightsail, Caddy, shared PostgreSQL/Redis, GHCR, hardened SSH deployment, and resource-limited multi-project Docker Compose
 - Mermaid diagrams
 - Seeded demo data
 - Environment variable templates
@@ -519,7 +523,7 @@ CI covers:
 - Angular production build and unit tests
 - AWS CDK type-check, template assertions, and CloudFormation synthesis
 
-## AWS Deployment
+## AWS Production Reference
 
 AWS resources are defined in [infrastructure/aws](infrastructure/aws). The two-stack design separates long-lived networking/data resources from the deployable application plane:
 
@@ -527,6 +531,12 @@ AWS resources are defined in [infrastructure/aws](infrastructure/aws). The two-s
 - `Obligra-<stage>-Application`: Fargate service, ALB, CloudFront, private web bucket, autoscaling, and logs
 
 The [Manage AWS Demo workflow](.github/workflows/deploy-aws.yml) provides an on-demand `deploy` / `destroy` lifecycle. It authenticates through repository-scoped GitHub OIDC, builds the API image, deploys CDK stacks, publishes Angular assets, and removes all billable demo resources after an interview. Pushes run CI only and never create AWS infrastructure automatically. See the [AWS deployment runbook](docs/aws-deployment.md) for account bootstrap, environment setup, validation, security controls, cost guidance, and teardown.
+
+## Shared Low-Cost Demo Host
+
+The second CDK entry point provisions a retained Lightsail host shared by multiple portfolio repositories. The recommended 4 GB bundle is currently USD 24/month and includes compute, 80 GB SSD and a large transfer allowance. Caddy terminates HTTPS and routes subdomains; PostgreSQL and Redis are shared infrastructure but remain private, and each application receives separate database credentials generated on the host.
+
+Obligra deploys through [.github/workflows/deploy-shared-demo.yml](.github/workflows/deploy-shared-demo.yml). The workflow builds multi-architecture .NET and Angular images, publishes them to GHCR, performs a health-gated Compose rollout over verified SSH, and reloads Caddy without restarting other portfolio projects. See the [shared demo host runbook](docs/shared-demo-host.md) for provisioning, DNS, GitHub variables, security boundaries, capacity planning and onboarding Java or TypeScript repositories.
 
 ## Engineering Decisions and Tradeoffs
 
@@ -548,6 +558,8 @@ The [Manage AWS Demo workflow](.github/workflows/deploy-aws.yml) provides an on-
   - workflow events are persisted with domain changes, leased with `FOR UPDATE SKIP LOCKED`, retried with backoff, and sent to SQS or Service Bus.
 - Cost-aware AWS networking
   - demo Fargate tasks run in public application subnets without NAT gateways while PostgreSQL and Redis remain isolated and security-group restricted.
+- Explicit production/demo separation
+  - managed AWS services remain the production reference while a single-node Lightsail profile keeps the live portfolio affordable without pretending to provide production high availability.
 
 ## Remaining Limitations
 
@@ -556,6 +568,7 @@ The [Manage AWS Demo workflow](.github/workflows/deploy-aws.yml) provides an on-
 - Reminder scheduling is product-demo oriented; the outbox publisher is production-style but there is no separate long-running scheduler service.
 - Frontend component tests are light compared to backend workflow coverage.
 - The AWS environment must be bootstrapped once with an authenticated account before GitHub OIDC can deploy it.
+- The shared demo host is a single failure domain and is intended only for public portfolio data; local logical backups are not a substitute for off-host production backups.
 
 ## Future Improvements
 
@@ -579,8 +592,12 @@ The [Manage AWS Demo workflow](.github/workflows/deploy-aws.yml) provides an on-
 │       └── web
 ├── infrastructure
 │   └── aws
+│       ├── bin/obligra.ts
+│       └── bin/shared-demo.ts
 ├── deploy
-│   └── helm/obligra
+│   ├── helm/obligra
+│   ├── shared-demo
+│   └── shared-host
 ├── diagrams
 │   ├── architecture.mmd
 │   └── erd.mmd
@@ -590,5 +607,7 @@ The [Manage AWS Demo workflow](.github/workflows/deploy-aws.yml) provides an on-
 ├── docker-compose.yml
 └── .github/workflows
     ├── ci.yml
-    └── deploy-aws.yml
+    ├── deploy-aws.yml
+    ├── deploy-shared-demo.yml
+    └── provision-shared-demo-host.yml
 ```

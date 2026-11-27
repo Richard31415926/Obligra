@@ -1,0 +1,29 @@
+services:
+  app:
+    image: ${APP_IMAGE}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=256
+      DATABASE_URL: postgresql://${APP_DB_USER}:${APP_DB_PASSWORD}@portfolio-postgres:5432/${APP_DB_NAME}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@portfolio-redis:6379/0
+    networks:
+      edge:
+        aliases:
+          - ${APP_SLUG}-web
+      data:
+    mem_limit: 384m
+    cpus: 0.50
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  edge:
+    external: true
+    name: portfolio-edge
+  data:
+    external: true
+    name: portfolio-data

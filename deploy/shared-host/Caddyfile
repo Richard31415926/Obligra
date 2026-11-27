@@ -1,0 +1,15 @@
+{
+	log {
+		output stdout
+		format json
+	}
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+:8080 {
+	respond "portfolio host ready" 200
+}
+
+import /etc/caddy/routes/*.caddy

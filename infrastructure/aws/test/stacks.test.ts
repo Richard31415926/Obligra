@@ -3,6 +3,7 @@ import { Match, Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
 import { ObligraApplicationStack } from '../lib/application-stack.js';
 import { ObligraFoundationStack } from '../lib/foundation-stack.js';
+import { SharedDemoHostStack } from '../lib/shared-demo-host-stack.js';
 
 function createStacks() {
   const app = new App({ context: { stage: 'test', imageTag: 'test' } });
@@ -38,5 +39,35 @@ describe('Obligra AWS architecture', () => {
     });
     application.resourceCountIs('AWS::CloudFront::Distribution', 1);
     application.resourceCountIs('AWS::ApplicationAutoScaling::ScalingPolicy', 2);
+  });
+
+  it('keeps the shared portfolio demo host isolated from production services', () => {
+    const app = new App();
+    const stack = new SharedDemoHostStack(app, 'SharedDemoHost', {
+      availabilityZone: 'ap-southeast-2a',
+      blueprintId: 'ubuntu_24_04',
+      bundleId: 'medium_3_0',
+    });
+    const template = Template.fromStack(stack);
+
+    template.resourceCountIs('AWS::Lightsail::Instance', 1);
+    template.resourceCountIs('AWS::Lightsail::StaticIp', 1);
+    template.resourceCountIs('AWS::RDS::DBInstance', 0);
+    template.resourceCountIs('AWS::ECS::Service', 0);
+    template.hasResourceProperties('AWS::Lightsail::Instance', {
+      BlueprintId: 'ubuntu_24_04',
+      BundleId: 'medium_3_0',
+      Networking: {
+        Ports: Match.arrayWith([
+          Match.objectLike({ FromPort: 80, ToPort: 80, Protocol: 'tcp' }),
+          Match.objectLike({ FromPort: 443, ToPort: 443, Protocol: 'tcp' }),
+        ]),
+      },
+      UserData: Match.stringLikeRegexp('docker-ce'),
+    });
+    template.hasResource('AWS::Lightsail::Instance', {
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
   });
 });

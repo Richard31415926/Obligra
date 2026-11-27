@@ -1,0 +1,77 @@
+name: obligra
+
+services:
+  api:
+    image: ${API_IMAGE}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      DB_HOST: portfolio-postgres
+      DB_PORT: "5432"
+      DB_NAME: ${APP_DB_NAME}
+      DB_USERNAME: ${APP_DB_USER}
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+      DB_SSL: "false"
+      REDIS_HOST: portfolio-redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_SSL: "false"
+      Messaging__Enabled: "true"
+      Messaging__Transport: Logging
+      Seed__RunOnStartup: "true"
+      Cors__AllowedOrigins__0: https://${APP_DOMAIN}
+      Jwt__Issuer: obligra-shared-demo
+      Jwt__Audience: obligra-angular
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+    networks:
+      - app
+      - data
+    mem_limit: 640m
+    cpus: 0.75
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/ready"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 10
+
+  web:
+    image: ${WEB_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      app:
+      edge:
+        aliases:
+          - obligra-web
+    mem_limit: 128m
+    cpus: 0.25
+    tmpfs:
+      - /var/cache/nginx:size=32m,mode=0755
+      - /var/run:size=8m,mode=0755
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  app:
+    name: obligra-app
+  edge:
+    external: true
+    name: portfolio-edge
+  data:
+    external: true
+    name: portfolio-data

@@ -59,6 +59,8 @@ export function ContractsTable({ items }: { items: ContractListItem[] }) {
     [],
   );
 
+  // TanStack Table intentionally returns functions that React Compiler cannot memoize.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: items,
     columns,
