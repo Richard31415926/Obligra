@@ -32,6 +32,10 @@ obj/
 TestResults/
 *.nupkg
 
+# AWS CDK source entry point (not a compiled .NET bin directory)
+!infrastructure/aws/bin/
+!infrastructure/aws/bin/obligra.ts
+
 # Docker
 *.pid
 
