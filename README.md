@@ -466,6 +466,8 @@ npm ci
 npm start
 ```
 
+For host-based Angular development, keep the checkout path free of `#` characters because Vite interprets them as URL fragments. The Docker workflow is unaffected.
+
 4. Optionally run the Next.js app:
 ```bash
 cd frontend/apps/web

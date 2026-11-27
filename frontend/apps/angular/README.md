@@ -1,59 +1,43 @@
-# Angular
+# Obligra Angular Client
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+This is the AWS reference client for Obligra. It provides permission-aware operations and management surfaces over the ASP.NET Core API.
 
-## Development server
+## Architecture
 
-To start a local development server, run:
+- Angular 22 standalone components and lazy-loaded feature routes
+- Signals for authenticated session state
+- RxJS for API workflows and debounced server-side search
+- Reactive Forms for authentication and review decisions
+- Functional route guard and JWT/refresh-token interceptor
+- Strict TypeScript and `OnPush` change detection
+- Same-origin `/api` and `/health` proxying in development, Docker and CloudFront
 
-```bash
-ng serve
-```
+Feature areas live under `src/app/features`; shared API contracts and platform services live under `src/app/core`.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Development
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Start PostgreSQL, Redis and the API from the repository root:
 
 ```bash
-ng generate --help
+docker compose up -d postgres redis api
 ```
 
-## Building
-
-To build the project run:
+Then start Angular:
 
 ```bash
-ng build
+npm ci
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open `http://localhost:4200`. The development proxy targets `http://localhost:8081`.
 
-## Running unit tests
+Vite treats `#` as a URL fragment in filesystem paths. Use a checkout path without `#` for host-based development, or use the repository's Docker workflow, which is not affected by the host path name.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Quality Checks
 
 ```bash
-ng test
+npm run build
+npm test
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The production output is written to `dist/angular/browser` and is published to private S3 by the AWS deployment workflow.
