@@ -55,9 +55,9 @@ aws cloudformation describe-stacks \
 
 Add that value as the `AWS_DEPLOY_ROLE_ARN` environment variable in the GitHub `demo` and `prod` environments.
 
-## Automated deployment
+## On-demand demo lifecycle
 
-Run the `Deploy AWS` workflow from GitHub Actions and select `demo` or `prod`. A push to `main` that changes the API, Angular client, AWS CDK code or deployment workflow also deploys the `demo` stage.
+The `Manage AWS Demo` workflow is intentionally manual. Pushing to `main` runs CI but does not create billable AWS resources. Before a demonstration, run the workflow with `operation=deploy` and `stage=demo`.
 
 The workflow performs these steps:
 
@@ -69,6 +69,10 @@ The workflow performs these steps:
 6. Publishes immutable assets to private S3 and invalidates CloudFront.
 
 The CloudFront application URL is written to the workflow summary.
+
+After the demonstration, run the same workflow with `operation=destroy` and `stage=demo`. The application and foundation stacks are deleted in dependency order, including Fargate, ALB, RDS, ElastiCache, CloudFront, S3, ECR, SQS and demo secrets. CDK bootstrap resources and the repository-scoped GitHub OIDC role remain available for the next deployment and have no meaningful idle cost.
+
+Production teardown is deliberately blocked by the workflow. Production resources must be reviewed and removed manually because their data resources use retention and deletion-protection controls.
 
 ## Manual validation
 
@@ -93,7 +97,11 @@ Sign in with `admin@obligra.demo` and `Obligra!2026` only in the `demo` stage. P
 
 ## Cost control
 
-RDS, ElastiCache, ALB and Fargate incur ongoing charges. Use the `demo` stage for interview demonstrations and destroy it when it is no longer needed:
+RDS, ElastiCache, ALB and Fargate incur ongoing charges. Scaling Fargate to zero is not sufficient: the load balancer and ElastiCache continue billing, and a stopped RDS instance starts automatically after seven days. Treat `demo` as an ephemeral environment and destroy it after each interview.
+
+The current demo baseline is approximately USD 0.12-0.15 per running hour before traffic and tax. Allow 30-45 minutes before a demonstration for provisioning, deployment, seed data and smoke testing. A typical four-hour interview window should remain within a few dollars; verify the actual spend in AWS Cost Explorer.
+
+The preferred teardown path is `Manage AWS Demo` with `operation=destroy`. The equivalent local command is:
 
 ```bash
 cd infrastructure/aws

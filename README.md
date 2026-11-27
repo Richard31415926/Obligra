@@ -526,7 +526,7 @@ AWS resources are defined in [infrastructure/aws](infrastructure/aws). The two-s
 - `Obligra-<stage>-Foundation`: VPC, security groups, RDS, Redis, SQS/DLQ, ECR, ECS cluster, and generated secrets
 - `Obligra-<stage>-Application`: Fargate service, ALB, CloudFront, private web bucket, autoscaling, and logs
 
-The [Deploy AWS workflow](.github/workflows/deploy-aws.yml) authenticates through repository-scoped GitHub OIDC, builds the API image, deploys CDK stacks, uploads Angular assets, and invalidates CloudFront. See the [AWS deployment runbook](docs/aws-deployment.md) for account bootstrap, environment setup, validation, security controls, and teardown.
+The [Manage AWS Demo workflow](.github/workflows/deploy-aws.yml) provides an on-demand `deploy` / `destroy` lifecycle. It authenticates through repository-scoped GitHub OIDC, builds the API image, deploys CDK stacks, publishes Angular assets, and removes all billable demo resources after an interview. Pushes run CI only and never create AWS infrastructure automatically. See the [AWS deployment runbook](docs/aws-deployment.md) for account bootstrap, environment setup, validation, security controls, cost guidance, and teardown.
 
 ## Engineering Decisions and Tradeoffs
 

@@ -1,39 +1,38 @@
-name: Deploy AWS
+name: Manage AWS Demo
 
 on:
   workflow_dispatch:
     inputs:
+      operation:
+        description: Create or remove the environment
+        required: true
+        default: deploy
+        type: choice
+        options: [deploy, destroy]
       stage:
         description: Deployment stage
         required: true
         default: demo
         type: choice
         options: [demo, prod]
-  push:
-    branches: [main]
-    paths:
-      - backend/**
-      - frontend/apps/angular/**
-      - infrastructure/aws/**
-      - .github/workflows/deploy-aws.yml
 
 permissions:
   contents: read
   id-token: write
 
 concurrency:
-  group: obligra-aws-${{ inputs.stage || 'demo' }}
+  group: obligra-aws-${{ inputs.stage }}
   cancel-in-progress: false
 
 env:
   AWS_REGION: ap-southeast-2
-  DEPLOY_STAGE: ${{ inputs.stage || 'demo' }}
+  DEPLOY_STAGE: ${{ inputs.stage }}
 
 jobs:
   deploy:
-    if: ${{ vars.AWS_DEPLOY_ROLE_ARN != '' }}
+    if: ${{ inputs.operation == 'deploy' }}
     runs-on: ubuntu-latest
-    environment: ${{ inputs.stage || 'demo' }}
+    environment: ${{ inputs.stage }}
     steps:
       - uses: actions/checkout@v4
 
@@ -110,3 +109,48 @@ jobs:
           aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*"
           echo "### Deployment complete" >> "$GITHUB_STEP_SUMMARY"
           echo "Application: ${URL}" >> "$GITHUB_STEP_SUMMARY"
+
+  destroy-demo:
+    if: ${{ inputs.operation == 'destroy' && inputs.stage == 'demo' }}
+    runs-on: ubuntu-latest
+    environment: demo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: infrastructure/aws/package-lock.json
+
+      - name: Configure AWS credentials through GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install and validate infrastructure
+        working-directory: infrastructure/aws
+        run: |
+          npm ci
+          npm run build
+
+      - name: Destroy ephemeral demo environment
+        working-directory: infrastructure/aws
+        run: |
+          npx cdk destroy \
+            "Obligra-demo-Application" \
+            "Obligra-demo-Foundation" \
+            --force \
+            -c stage=demo
+          echo "### Demo environment destroyed" >> "$GITHUB_STEP_SUMMARY"
+          echo "Recurring demo infrastructure charges have stopped." >> "$GITHUB_STEP_SUMMARY"
+
+  reject-production-destroy:
+    if: ${{ inputs.operation == 'destroy' && inputs.stage == 'prod' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject destructive production operation
+        run: |
+          echo "Production teardown is intentionally disabled in this workflow."
+          exit 1
