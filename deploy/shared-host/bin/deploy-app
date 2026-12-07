@@ -22,18 +22,13 @@ for required in "$platform_env" "$release_env" "$compose_file" "$route_file"; do
   fi
 done
 
-lock_dir="$root/.deploy-lock"
-for attempt in {1..60}; do
-  if mkdir "$lock_dir" 2>/dev/null; then
-    break
-  fi
-  if [[ "$attempt" -eq 60 ]]; then
-    echo "Another portfolio deployment still holds $lock_dir." >&2
-    exit 75
-  fi
-  sleep 5
-done
-trap 'rmdir "$lock_dir"' EXIT
+# The deployment user owns apps/, while the platform root is root-owned.
+lock_file="$root/apps/.deploy.lock"
+exec 9>"$lock_file"
+if ! flock -w 300 9; then
+  echo "Could not acquire the shared deployment lock: $lock_file" >&2
+  exit 75
+fi
 
 set -a
 # shellcheck disable=SC1090

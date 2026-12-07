@@ -49,9 +49,7 @@ export class SharedDemoHostStack extends Stack {
         ports: [
           {
             accessDirection: 'inbound',
-            accessFrom: 'Anywhere (0.0.0.0/0)',
             accessType: 'Public',
-            cidrs: ['0.0.0.0/0'],
             cidrListAliases: ['lightsail-connect'],
             fromPort: 22,
             toPort: 22,
@@ -85,7 +83,7 @@ export class SharedDemoHostStack extends Stack {
     new CfnOutput(this, 'InstanceName', { value: instance.ref });
     new CfnOutput(this, 'BundleId', { value: props.bundleId });
     new CfnOutput(this, 'EstimatedMonthlyComputeUsd', {
-      value: props.bundleId === 'small_3_0' ? '12' : '24',
+      value: props.bundleId.startsWith('small_') ? '12' : '24',
       description: 'Current list-price estimate; excludes optional snapshots, DNS and tax.',
     });
   }

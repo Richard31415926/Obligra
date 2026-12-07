@@ -46,7 +46,7 @@ describe('Obligra AWS architecture', () => {
     const stack = new SharedDemoHostStack(app, 'SharedDemoHost', {
       availabilityZone: 'ap-southeast-2a',
       blueprintId: 'ubuntu_24_04',
-      bundleId: 'medium_3_0',
+      bundleId: 'medium_3_2',
     });
     const template = Template.fromStack(stack);
 
@@ -56,14 +56,14 @@ describe('Obligra AWS architecture', () => {
     template.resourceCountIs('AWS::ECS::Service', 0);
     template.hasResourceProperties('AWS::Lightsail::Instance', {
       BlueprintId: 'ubuntu_24_04',
-      BundleId: 'medium_3_0',
+      BundleId: 'medium_3_2',
       Networking: {
         Ports: Match.arrayWith([
           Match.objectLike({ FromPort: 80, ToPort: 80, Protocol: 'tcp' }),
           Match.objectLike({ FromPort: 443, ToPort: 443, Protocol: 'tcp' }),
         ]),
       },
-      UserData: Match.stringLikeRegexp('docker-ce'),
+      UserData: Match.stringLikeRegexp('/usr/bin/env bash /usr/local/sbin/portfolio-bootstrap'),
     });
     template.hasResource('AWS::Lightsail::Instance', {
       DeletionPolicy: 'Retain',

@@ -91,7 +91,7 @@ jobs:
           WEB_IMAGE=${WEB_IMAGE}
           APP_DOMAIN=${DOMAIN}
           EOF
-          sed "s/{{DOMAIN}}/${DOMAIN}/g" deploy/shared-demo/route.caddy.template > .deployment/obligra.caddy
+          sed "s|{{DOMAIN}}|${DOMAIN}|g" deploy/shared-demo/route.caddy.template > .deployment/obligra.caddy
 
       - name: Publish release to shared host
         env:
@@ -106,12 +106,8 @@ jobs:
           trap 'ssh "$target" "docker logout ghcr.io >/dev/null 2>&1 || true"' EXIT
           ssh "$target" "/opt/portfolio/bin/deploy-app obligra"
 
-      - name: Verify public application
+      - name: Verify application from the deploy host
         run: |
-          curl --fail --show-error --silent \
-            --retry 12 \
-            --retry-delay 10 \
-            --retry-all-errors \
-            "https://${DOMAIN}/health/ready"
+          ssh "${SSH_USER}@${HOST}" 'docker exec obligra-api-1 curl --fail --show-error --silent http://localhost:8080/health/ready'
           echo "### Shared demo deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "Application: https://${DOMAIN}" >> "$GITHUB_STEP_SUMMARY"

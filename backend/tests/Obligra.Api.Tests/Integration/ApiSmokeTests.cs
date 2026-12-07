@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Obligra.Api.DTOs.Auth;
@@ -19,6 +20,7 @@ public sealed class ApiSmokeTests : IClassFixture<PostgresContainerFixture>
         _factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
             {
+                builder.UseEnvironment("Development");
                 builder.ConfigureAppConfiguration((_, config) =>
                 {
                     var values = new Dictionary<string, string?>
@@ -64,8 +66,7 @@ public sealed class ApiSmokeTests : IClassFixture<PostgresContainerFixture>
             Password = "Obligra!2026"
         });
 
-        var loginResponseBody = await loginResponse.Content.ReadAsStringAsync();
-        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK, $"login response body: {loginResponseBody}");
+        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var auth = await loginResponse.Content.ReadFromJsonAsync<AuthResponse>();
         auth.Should().NotBeNull();
 

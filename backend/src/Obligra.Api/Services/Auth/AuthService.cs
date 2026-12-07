@@ -67,7 +67,7 @@ public sealed class AuthService(
             .SingleOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken)
             ?? throw new UnauthorizedAccessException("Invalid refresh token.");
 
-        if (!storedToken.IsActive)
+        if (!storedToken.IsActive || !storedToken.User.IsActive || storedToken.User.DeletedAt is not null)
         {
             throw new UnauthorizedAccessException("Refresh token has expired or was revoked.");
         }

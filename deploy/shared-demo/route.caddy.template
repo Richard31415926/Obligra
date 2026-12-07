@@ -1,6 +1,23 @@
 {{DOMAIN}} {
     encode zstd gzip
-    reverse_proxy obligra-web:8080
+    @session {
+        method POST
+        path /api/auth/login /api/auth/refresh /api/auth/logout
+    }
+    @demoWrite not method GET HEAD OPTIONS
+    @signInPages path / /login /login/ /index.html /api/auth/*
+    header @signInPages Cache-Control "no-store"
+    route {
+        handle @session {
+            reverse_proxy obligra-web:8080
+        }
+        handle @demoWrite {
+            respond "The public Obligra demo does not allow business data changes." 403
+        }
+        handle {
+            reverse_proxy obligra-web:8080
+        }
+    }
 
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"

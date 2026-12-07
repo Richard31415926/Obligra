@@ -24,7 +24,7 @@
         <span class="security-mark">✓</span>
         <div><div class="eyebrow">Controlled access</div><h2>Sign in to the workspace</h2></div>
       </div>
-      <p class="intro">Use a seeded enterprise identity to evaluate permission-scoped workflows.</p>
+      <p class="intro">Sign in with the account details provided by your workspace administrator.</p>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="field">
@@ -45,15 +45,6 @@
         <button class="button submit" type="submit" [disabled]="loading()">{{ loading() ? 'Authenticating…' : 'Continue securely' }}</button>
       </form>
 
-      <div class="divider"><span>Demo access profiles</span></div>
-      <div class="accounts">
-        @for (account of demoAccounts; track account.email) {
-          <button type="button" (click)="useAccount(account.email)">
-            <span><strong>{{ account.label }}</strong><small>{{ account.role }}</small></span><b>Use</b>
-          </button>
-        }
-      </div>
-      <div class="password-note">Shared demo password: <code>Obligra!2026</code></div>
     </div>
     <footer><span>Audit logging enabled</span><span>·</span><span>Session protected by JWT</span></footer>
   </section>

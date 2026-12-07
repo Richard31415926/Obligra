@@ -35,8 +35,8 @@ The shared platform exposes only ports 80, 443 and SSH. PostgreSQL and Redis run
 
 | Bundle | Monthly list price | Capacity guidance |
 | --- | ---: | --- |
-| `small_3_0` | USD 12 | 2 GB RAM; one backend application plus static sites |
-| `medium_3_0` | USD 24 | 4 GB RAM; recommended for several mixed-runtime portfolio applications |
+| `small_3_2` | USD 12 | 2 GB RAM; one backend application plus static sites |
+| `medium_3_2` | USD 24 | 4 GB RAM; recommended for several mixed-runtime portfolio applications |
 
 The 4 GB plan includes 2 vCPUs, 80 GB SSD and up to 4 TB transfer. A static IPv4 attached to the instance has no separate charge. Optional automatic snapshots are disabled by default because snapshot storage is billed separately. DNS registration, optional Route 53 hosting and tax are not included.
 
@@ -50,7 +50,7 @@ Practical capacity on the 4 GB plan is approximately two or three backend-heavy 
 2. Redeploy `infrastructure/aws/github-oidc-role.yml` so the role trusts the `shared-demo` GitHub environment.
 3. Create a GitHub environment named `shared-demo`.
 4. Add `AWS_DEPLOY_ROLE_ARN` to that environment using the existing repository-scoped OIDC role ARN.
-5. Run `Provision Shared Demo Host` with `medium_3_0` and the key pair name.
+5. Run `Provision Shared Demo Host` with the `medium` size and the key pair name. The workflow resolves the active regional bundle ID at deployment time.
 6. Wait for cloud-init to create `/var/lib/portfolio-bootstrap-complete`.
 
 The equivalent local deployment is:
@@ -61,7 +61,7 @@ npm ci
 npx cdk deploy Portfolio-SharedDemoHost \
   --app "node --import tsx bin/shared-demo.ts" \
   --require-approval never \
-  -c demoHostBundle=medium_3_0 \
+  -c demoHostBundle=medium_3_2 \
   -c demoHostKeyPairName=portfolio-deploy
 ```
 
@@ -98,6 +98,10 @@ SHARED_DEMO_KNOWN_HOSTS=<verified ssh-keyscan output>
 ```
 
 Verify the SSH fingerprint through the Lightsail browser terminal before storing `SHARED_DEMO_KNOWN_HOSTS`. Do not disable strict host checking.
+
+New CDK hosts default to browser SSH only. If you explicitly open TCP 22 for deployments from changing networks, keep public-key authentication enabled, password and root login disabled, and security updates active. The public Obligra route lets visitors sign in and browse seeded data without an IP allowlist, but rejects business write requests at the edge. Do not put real contracts or credentials in this seeded demo.
+
+The public login does not include preset credentials. Provision unique passwords privately for the accounts you want to use. Non-development seeding generates an unpublished, random password per account; it does not use the shared local-development password. Store demo credentials in a password manager and share only the lowest-privilege account needed for a demo.
 
 The `Deploy Shared Demo` workflow builds multi-architecture .NET and Angular images, publishes them to GHCR, copies a release manifest over SSH, provisions the application's database on first deployment, performs a health-gated Compose rollout and reloads Caddy without restarting other projects. Database and JWT secrets are generated on the server and never stored in GitHub.
 

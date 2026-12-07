@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Obligra.Api.Data;
 using Obligra.Api.Domain.Entities;
@@ -29,6 +30,7 @@ public static class SeedDataRunner
         await using var scope = services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ObligraDbContext>();
         var seedOptions = scope.ServiceProvider.GetRequiredService<IOptions<SeedOptions>>();
+        var development = scope.ServiceProvider.GetRequiredService<IHostEnvironment>().IsDevelopment();
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SeedData");
 
         var hasMigrations = dbContext.Database.GetMigrations().Any();
@@ -90,15 +92,18 @@ public static class SeedDataRunner
             dbContext.RolePermissions.AddRange(rolePermissions);
         }
 
+        string SeedPasswordHash() => BCrypt.Net.BCrypt.HashPassword(
+            development ? DemoPassword : Convert.ToHexString(RandomNumberGenerator.GetBytes(24)));
+
         var users = new[]
         {
-            new User { FullName = "Avery Sloan", Email = "admin@obligra.demo", Department = "Platform", PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword) },
-            new User { FullName = "Maya Patel", Email = "legal.manager@obligra.demo", Department = "Legal", PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword) },
-            new User { FullName = "Jonas Kim", Email = "procurement.manager@obligra.demo", Department = "Procurement", PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword) },
-            new User { FullName = "Leah Romero", Email = "contract.owner@obligra.demo", Department = "Vendor Ops", PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword) },
-            new User { FullName = "Noah Sinclair", Email = "obligation.owner@obligra.demo", Department = "Operations", PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword) },
-            new User { FullName = "Priya Nwosu", Email = "reviewer@obligra.demo", Department = "Compliance", PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword) },
-            new User { FullName = "Ethan Brooks", Email = "auditor@obligra.demo", Department = "Internal Audit", PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword) }
+            new User { FullName = "Avery Sloan", Email = "admin@obligra.demo", Department = "Platform", PasswordHash = SeedPasswordHash() },
+            new User { FullName = "Maya Patel", Email = "legal.manager@obligra.demo", Department = "Legal", PasswordHash = SeedPasswordHash() },
+            new User { FullName = "Jonas Kim", Email = "procurement.manager@obligra.demo", Department = "Procurement", PasswordHash = SeedPasswordHash() },
+            new User { FullName = "Leah Romero", Email = "contract.owner@obligra.demo", Department = "Vendor Ops", PasswordHash = SeedPasswordHash() },
+            new User { FullName = "Noah Sinclair", Email = "obligation.owner@obligra.demo", Department = "Operations", PasswordHash = SeedPasswordHash() },
+            new User { FullName = "Priya Nwosu", Email = "reviewer@obligra.demo", Department = "Compliance", PasswordHash = SeedPasswordHash() },
+            new User { FullName = "Ethan Brooks", Email = "auditor@obligra.demo", Department = "Internal Audit", PasswordHash = SeedPasswordHash() }
         };
         dbContext.Users.AddRange(users);
 
@@ -1358,7 +1363,7 @@ public static class SeedDataRunner
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("Seed completed. Demo password for all demo users: {Password}", DemoPassword);
+        logger.LogInformation("Demo seed completed.");
     }
 
     private static async Task EnsureRowVersionDefaultsAsync(ObligraDbContext dbContext, CancellationToken cancellationToken)

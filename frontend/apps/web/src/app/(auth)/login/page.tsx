@@ -1,15 +1,14 @@
 "use client";
 
-import { ArrowRight, Building2, CalendarClock, ShieldCheck, Users2, Workflow } from "lucide-react";
+import { CalendarClock, ShieldCheck, Users2, Workflow } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
-import { cn } from "@/lib/utils";
 
 const schema = z.object({
   email: z.string().email(),
@@ -27,51 +26,6 @@ const roleLaunchMap = {
   CONTRACT_OWNER: "/operations",
   OBLIGATION_OWNER: "/operations",
 } as const;
-
-const demoPersonas = [
-  {
-    email: "admin@obligra.demo",
-    role: "PLATFORM_ADMIN",
-    label: "Platform Admin",
-    summary: "Configuration, audit visibility, reminder rules, feature flags",
-  },
-  {
-    email: "legal.manager@obligra.demo",
-    role: "LEGAL_MANAGER",
-    label: "Legal Manager",
-    summary: "Contract activation, policy review, renewal governance",
-  },
-  {
-    email: "procurement.manager@obligra.demo",
-    role: "PROCUREMENT_MANAGER",
-    label: "Procurement Manager",
-    summary: "Vendor obligations, service failures, remediation oversight",
-  },
-  {
-    email: "contract.owner@obligra.demo",
-    role: "CONTRACT_OWNER",
-    label: "Contract Owner",
-    summary: "Operational ownership, assignments, milestone tracking",
-  },
-  {
-    email: "obligation.owner@obligra.demo",
-    role: "OBLIGATION_OWNER",
-    label: "Obligation Owner",
-    summary: "Progress updates, evidence submission, exception requests",
-  },
-  {
-    email: "reviewer@obligra.demo",
-    role: "REVIEWER",
-    label: "Reviewer",
-    summary: "Evidence decisioning, remediation routing, review history",
-  },
-  {
-    email: "auditor@obligra.demo",
-    role: "READ_ONLY_AUDITOR",
-    label: "Read-Only Auditor",
-    summary: "Read-only access to timeline, status, evidence, and audit trail",
-  },
-] as const;
 
 const platformSignals = [
   {
@@ -104,18 +58,10 @@ export default function LoginPage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      email: "admin@obligra.demo",
-      password: "Obligra!2026",
+      email: "",
+      password: "",
     },
   });
-
-  const selectedEmail = useWatch({ control: form.control, name: "email" });
-
-  const applyPersona = (email: string) => {
-    form.setValue("email", email, { shouldDirty: true, shouldValidate: true });
-    form.setValue("password", "Obligra!2026", { shouldDirty: true, shouldValidate: true });
-    setError(null);
-  };
 
   const onSubmit = async (values: FormValues) => {
     setError(null);
@@ -193,43 +139,6 @@ export default function LoginPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-border bg-white">
-                  <div className="border-b border-border px-4 py-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="section-label">Demo Accounts</p>
-                        <p className="mt-2 text-sm text-slate-600">Select a role profile to preload credentials and route into the matching workspace.</p>
-                      </div>
-                      <div className="rounded-lg border border-border bg-slate-50 p-2 text-slate-500">
-                        <Building2 className="h-4 w-4" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="divide-y divide-border">
-                    {demoPersonas.map((persona) => (
-                      <button
-                        key={persona.email}
-                        type="button"
-                        onClick={() => applyPersona(persona.email)}
-                        className={cn(
-                          "flex w-full items-start justify-between gap-4 px-4 py-4 text-left transition",
-                          selectedEmail === persona.email ? "bg-blue-50" : "hover:bg-slate-50",
-                        )}
-                      >
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-medium text-slate-900">{persona.label}</p>
-                            <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] text-slate-500">{persona.role}</span>
-                          </div>
-                          <p className="mt-1 text-xs text-slate-500">{persona.email}</p>
-                          <p className="mt-2 text-sm leading-6 text-slate-600">{persona.summary}</p>
-                        </div>
-                        <ArrowRight className={cn("mt-1 h-4 w-4", selectedEmail === persona.email ? "text-blue-700" : "text-slate-400")} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             </div>
           </section>
@@ -252,22 +161,6 @@ export default function LoginPage() {
               </div>
 
               <div className="px-6 py-5">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {demoPersonas.slice(0, 4).map((persona) => (
-                    <button
-                      key={persona.email}
-                      type="button"
-                      onClick={() => applyPersona(persona.email)}
-                      className={cn(
-                        "rounded-xl border px-4 py-3 text-left transition",
-                        selectedEmail === persona.email ? "border-blue-200 bg-blue-50" : "border-border bg-white hover:bg-slate-50",
-                      )}
-                    >
-                      <p className="text-sm font-medium text-slate-900">{persona.label}</p>
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">{persona.email}</p>
-                    </button>
-                  ))}
-                </div>
 
                 <form className="mt-6 space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
                   <div className="space-y-2">
@@ -276,21 +169,16 @@ export default function LoginPage() {
                     </label>
                     <Input
                       id="email"
-                      autoComplete="email"
+                      autoComplete="username"
                       className="h-11"
-                      placeholder="name@obligra.demo"
+                      placeholder="name@example.com"
                       {...form.register("email")}
                     />
                     {form.formState.errors.email ? <p className="text-xs text-rose-600">{form.formState.errors.email.message}</p> : null}
                   </div>
 
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="section-label" htmlFor="password">
-                        Password
-                      </label>
-                      <p className="font-mono text-[11px] text-slate-500">All demo users: Obligra!2026</p>
-                    </div>
+                    <label className="section-label" htmlFor="password">Password</label>
                     <Input id="password" type="password" autoComplete="current-password" className="h-11" {...form.register("password")} />
                     {form.formState.errors.password ? (
                       <p className="text-xs text-rose-600">{form.formState.errors.password.message}</p>

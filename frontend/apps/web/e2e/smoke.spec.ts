@@ -9,6 +9,13 @@ async function login(page: Page, email: string, password: string) {
 }
 
 test.describe("Obligra smoke regression", () => {
+  test("sign-in does not publish or prefill demo credentials", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByLabel("Work Email")).toHaveValue("");
+    await expect(page.getByLabel("Password")).toHaveValue("");
+    await expect(page.locator("body")).not.toContainText(/@obligra\.demo|Obligra!2026/i);
+  });
+
   test("admin can access oversight surfaces", async ({ page }) => {
     await login(page, "admin@obligra.demo", "Obligra!2026");
 

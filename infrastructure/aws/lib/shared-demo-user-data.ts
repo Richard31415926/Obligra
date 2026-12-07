@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const assetMarker = '# __PORTFOLIO_ASSETS__';
+const bootstrapDelimiter = '__PORTFOLIO_BOOTSTRAP_SCRIPT__';
 
 const assets = [
   { source: 'platform.compose.yml', target: '/opt/portfolio/platform.compose.yml', mode: '0640' },
@@ -27,5 +28,18 @@ export function buildSharedDemoUserData(): string {
     ].join('\n');
   }).join('\n');
 
-  return bootstrap.replace(assetMarker, assetCommands);
+  const renderedBootstrap = bootstrap.replace(assetMarker, assetCommands);
+  if (renderedBootstrap.includes(bootstrapDelimiter)) {
+    throw new Error(`Shared demo bootstrap contains reserved delimiter: ${bootstrapDelimiter}`);
+  }
+
+  // Lightsail prepends its own /bin/sh initialization. Persist and invoke the
+  // application bootstrap explicitly so Bash-only safety flags remain valid.
+  return [
+    `cat > /usr/local/sbin/portfolio-bootstrap <<'${bootstrapDelimiter}'`,
+    renderedBootstrap,
+    bootstrapDelimiter,
+    'chmod 0700 /usr/local/sbin/portfolio-bootstrap',
+    '/usr/bin/env bash /usr/local/sbin/portfolio-bootstrap',
+  ].join('\n');
 }

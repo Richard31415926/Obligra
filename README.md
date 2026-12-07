@@ -373,9 +373,11 @@ Main route groups:
 
 Swagger is available in local development at `/swagger` on the API host.
 
-## Demo Accounts
+## Demo Access
 
-Password for all demo accounts: `Obligra!2026`
+The [hosted portfolio demo](https://obligra.13.238.47.134.sslip.io/login) uses individually provisioned accounts. Ask the project owner for access. The hosted demo does not publish passwords or permit business data changes.
+
+**Local development only:** the example accounts below use `Obligra!2026` in the Development environment. This password is not valid on the hosted demo.
 
 | Role | Email |
 |---|---|

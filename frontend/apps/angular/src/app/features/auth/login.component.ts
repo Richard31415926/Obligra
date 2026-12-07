@@ -17,15 +17,9 @@ export class LoginComponent {
   readonly error = signal('');
   readonly passwordVisible = signal(false);
   readonly form = new FormGroup({
-    email: new FormControl('admin@obligra.demo', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    password: new FormControl('Obligra!2026', { nonNullable: true, validators: [Validators.required] }),
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
-
-  readonly demoAccounts = [
-    { label: 'Platform administration', role: 'PLATFORM_ADMIN', email: 'admin@obligra.demo' },
-    { label: 'Legal portfolio oversight', role: 'LEGAL_MANAGER', email: 'legal.manager@obligra.demo' },
-    { label: 'Evidence decisions', role: 'REVIEWER', email: 'reviewer@obligra.demo' },
-  ];
 
   constructor(
     private readonly api: ApiService,
@@ -35,11 +29,6 @@ export class LoginComponent {
     if (session.isAuthenticated()) {
       void router.navigate(['/operations']);
     }
-  }
-
-  useAccount(email: string): void {
-    this.form.controls.email.setValue(email);
-    this.form.controls.password.setValue('Obligra!2026');
   }
 
   submit(): void {

@@ -3,14 +3,14 @@ name: Provision Shared Demo Host
 on:
   workflow_dispatch:
     inputs:
-      bundle_id:
-        description: Fixed-price Lightsail bundle
+      bundle_size:
+        description: Fixed-price Lightsail bundle size
         required: true
-        default: medium_3_0
+        default: medium
         type: choice
         options:
-          - small_3_0
-          - medium_3_0
+          - small
+          - medium
       key_pair_name:
         description: Existing Lightsail key pair name used by GitHub deployments
         required: true
@@ -35,7 +35,7 @@ jobs:
     environment: shared-demo
     env:
       AWS_REGION: ap-southeast-2
-      BUNDLE_ID: ${{ inputs.bundle_id }}
+      BUNDLE_SIZE: ${{ inputs.bundle_size }}
       KEY_PAIR_NAME: ${{ inputs.key_pair_name }}
       SNAPSHOTS_ENABLED: ${{ inputs.automatic_snapshots }}
     steps:
@@ -62,16 +62,23 @@ jobs:
       - name: Resolve active Lightsail catalog entries
         id: catalog
         run: |
+          case "$BUNDLE_SIZE" in
+            small) BUNDLE_RAM=2 ;;
+            medium) BUNDLE_RAM=4 ;;
+            *) echo "Unsupported bundle size: $BUNDLE_SIZE" >&2; exit 64 ;;
+          esac
           BLUEPRINT_ID=$(aws lightsail get-blueprints \
             --query "blueprints[?starts_with(blueprintId, 'ubuntu_24') && isActive == \`true\`].blueprintId | [0]" \
             --output text)
-          ACTIVE_BUNDLE=$(aws lightsail get-bundles \
-            --query "bundles[?bundleId == '${BUNDLE_ID}' && isActive == \`true\`].bundleId | [0]" \
+          BUNDLE_ID=$(aws lightsail get-bundles --include-inactive \
+            --query "bundles[?ramSizeInGb == \`${BUNDLE_RAM}.0\` && isActive == \`true\` && !contains(bundleId, 'win') && !contains(bundleId, 'ipv6')].bundleId | [0]" \
             --output text)
           test -n "$BLUEPRINT_ID"
           test "$BLUEPRINT_ID" != "None"
-          test "$ACTIVE_BUNDLE" = "$BUNDLE_ID"
+          test -n "$BUNDLE_ID"
+          test "$BUNDLE_ID" != "None"
           echo "blueprint_id=${BLUEPRINT_ID}" >> "$GITHUB_OUTPUT"
+          echo "bundle_id=${BUNDLE_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Provision retained shared host
         working-directory: infrastructure/aws
@@ -79,7 +86,7 @@ jobs:
           npx cdk deploy Portfolio-SharedDemoHost \
             --app "node --import tsx bin/shared-demo.ts" \
             --require-approval never \
-            -c demoHostBundle="${BUNDLE_ID}" \
+            -c demoHostBundle="${{ steps.catalog.outputs.bundle_id }}" \
             -c demoHostBlueprint="${{ steps.catalog.outputs.blueprint_id }}" \
             -c demoHostKeyPairName="${KEY_PAIR_NAME}" \
             -c demoHostSnapshots="${SNAPSHOTS_ENABLED}"
