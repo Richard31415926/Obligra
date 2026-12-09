@@ -1,3 +1,4 @@
+// Represent an active filter visibly without embedding query logic in the control.
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

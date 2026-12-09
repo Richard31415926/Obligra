@@ -119,12 +119,17 @@ public sealed class EvidenceController(
         var actor = currentUserAccessor.UserId
             ?? throw new UnauthorizedAccessException("Authentication required.");
 
+        if (!currentUserAccessor.Permissions.Contains(PermissionCatalog.ObligationsAssign) &&
+            !await dbContext.Obligations.AnyAsync(x => x.Id == request.ObligationId && x.OwnerUserId == actor &&
+                x.DeletedAt == null, cancellationToken))
+            return Forbid();
         var submission = await workflowService.SubmitEvidenceAsync(request, actor, cancellationToken);
         return CreatedAtAction(nameof(GetSubmissions), new { id = submission.Id }, new { submission.Id });
     }
 
     [HttpPost("submissions/{id:guid}/review")]
     [Authorize(Policy = PermissionCatalog.EvidenceReview)]
+    // Keep review decisions in the workflow service so API clients share the same rules.
     public async Task<IActionResult> Review(
         Guid id,
         [FromBody] ReviewEvidenceRequest request,
@@ -133,6 +138,8 @@ public sealed class EvidenceController(
         var actor = currentUserAccessor.UserId
             ?? throw new UnauthorizedAccessException("Authentication required.");
 
+        if (await dbContext.EvidenceSubmissions.AnyAsync(x => x.Id == id && x.SubmittedByUserId == actor, cancellationToken))
+            return Forbid();
         await workflowService.ReviewEvidenceAsync(id, request, actor, cancellationToken);
         return NoContent();
     }

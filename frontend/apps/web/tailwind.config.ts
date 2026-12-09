@@ -1,3 +1,4 @@
+// Define the source scan and theme used to build the UI utility classes.
 import type { Config } from "tailwindcss";
 
 const config: Config = {

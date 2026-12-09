@@ -1,3 +1,4 @@
+/* Present due dates and statuses clearly in a compact table. */
 @use '../contracts/contracts-list.component.scss';
 .filter-bar { grid-template-columns: minmax(18rem, 1fr) repeat(2, minmax(10rem, auto)); }
 .controls { display: flex; flex-wrap: wrap; gap: .25rem; }

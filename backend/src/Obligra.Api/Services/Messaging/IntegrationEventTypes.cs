@@ -1,5 +1,6 @@
 namespace Obligra.Api.Services.Messaging;
 
+// Centralize the event names emitted by workflow operations.
 public static class IntegrationEventTypes
 {
     public const string ContractCreated = "contract.created.v1";

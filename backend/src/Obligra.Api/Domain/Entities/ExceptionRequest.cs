@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Keep a proposed extension or waiver separate from the decision and resulting deadline.
 public sealed class ExceptionRequest : EntityBase
 {
     public Guid ObligationId { get; set; }

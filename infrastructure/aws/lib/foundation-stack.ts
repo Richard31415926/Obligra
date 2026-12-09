@@ -18,6 +18,7 @@ export interface ObligraFoundationStackProps extends StackProps {
   stageName: string;
 }
 
+// Provision shared networking, data stores and messaging separately from application releases.
 export class ObligraFoundationStack extends Stack {
   readonly vpc: ec2.Vpc;
   readonly cluster: ecs.Cluster;
@@ -35,6 +36,7 @@ export class ObligraFoundationStack extends Stack {
   constructor(scope: Construct, id: string, props: ObligraFoundationStackProps) {
     super(scope, id, props);
     const isProduction = props.stageName === 'prod';
+    // Retain stateful production resources while allowing reference demo stages to be torn down.
     const removalPolicy = isProduction ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY;
 
     this.vpc = new ec2.Vpc(this, 'Vpc', {
@@ -68,6 +70,7 @@ export class ObligraFoundationStack extends Stack {
       description: 'Redis access from Obligra tasks only',
       allowAllOutbound: false,
     });
+    // Allow persistence traffic from the API task security group rather than the public internet.
     this.databaseSecurityGroup.addIngressRule(this.taskSecurityGroup, ec2.Port.tcp(5432), 'ECS tasks to PostgreSQL');
     this.redisSecurityGroup.addIngressRule(this.taskSecurityGroup, ec2.Port.tcp(6379), 'ECS tasks to Redis');
 
@@ -115,6 +118,7 @@ export class ObligraFoundationStack extends Stack {
     });
     this.redis.addResourceDependency(cacheSubnetGroup);
 
+    // Keep messages that exceed the queue retry policy available for investigation.
     const deadLetterQueue = new sqs.Queue(this, 'EventDeadLetterQueue', {
       encryption: sqs.QueueEncryption.SQS_MANAGED,
       retentionPeriod: Duration.days(14),

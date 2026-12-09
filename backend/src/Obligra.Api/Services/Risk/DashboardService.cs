@@ -34,6 +34,7 @@ public sealed class DashboardService(
             .AsNoTracking()
             .CountAsync(x => x.NoticeDeadline <= dueSoon, cancellationToken);
 
+        // This satisfaction metric counts parent obligations, not individual recurrence cycles.
         var satisfiedCount = await obligations.CountAsync(x => x.Status == ObligationStatus.Satisfied, cancellationToken);
         var totalCount = await obligations.CountAsync(cancellationToken);
         var satisfactionRate = totalCount == 0 ? 0 : Math.Round((decimal)satisfiedCount / totalCount * 100, 2);
@@ -77,6 +78,7 @@ public sealed class DashboardService(
         var currentMonth = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
         var trendPoints = new List<TrendPoint>();
 
+        // Include zero-value months to keep the six-month trend continuous.
         for (var i = 5; i >= 0; i--)
         {
             var month = currentMonth.AddMonths(-i);

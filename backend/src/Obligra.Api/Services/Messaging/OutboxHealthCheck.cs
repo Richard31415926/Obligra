@@ -7,6 +7,7 @@ using Obligra.Api.Options;
 
 namespace Obligra.Api.Services.Messaging;
 
+// Expose outbox operational state through the configured health check.
 public sealed class OutboxHealthCheck(
     IServiceScopeFactory scopeFactory,
     IOptions<MessagingOptions> options) : IHealthCheck

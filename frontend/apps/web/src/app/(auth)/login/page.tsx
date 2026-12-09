@@ -55,6 +55,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [error, setError] = useState<string | null>(null);
 
+  // Start with blank inputs so only the browser password manager or the user can fill credentials.
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {

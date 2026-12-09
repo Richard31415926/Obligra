@@ -1,3 +1,4 @@
+// Configure browser smoke-test execution and failure artifacts.
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({

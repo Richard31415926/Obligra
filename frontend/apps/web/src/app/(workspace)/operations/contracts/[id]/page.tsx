@@ -16,6 +16,7 @@ import { api } from "@/lib/api";
 
 const blockClass = "rounded-xl border border-border bg-slate-50 p-4";
 
+// Use one contract detail record to present versions, obligations and renewal context together.
 export default function ContractDetailPage() {
   const params = useParams<{ id: string }>();
   const { state, hasPermission } = useAuth();

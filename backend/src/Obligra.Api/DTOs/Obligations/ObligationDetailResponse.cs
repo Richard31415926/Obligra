@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Obligations;
 
+// Combine execution details, evidence, recurrence and dependencies for the detail screen.
 public sealed class ObligationDetailResponse
 {
     public required Guid Id { get; init; }

@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Distinguish draft and review states from the active contract lifecycle.
 public enum ContractStatus
 {
     Draft = 1,

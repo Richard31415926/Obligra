@@ -1,3 +1,4 @@
+// Offer a reusable style for compact labels and state indicators.
 import { cn } from "@/lib/utils";
 import type { PropsWithChildren } from "react";
 

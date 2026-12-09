@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Group obligations by the kind of contractual commitment they represent.
 public enum ObligationCategory
 {
     Sla = 1,

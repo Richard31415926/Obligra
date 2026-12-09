@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Represent the external party whose agreements appear in the portfolio.
 public sealed class Counterparty : EntityBase
 {
     public string Name { get; set; } = string.Empty;

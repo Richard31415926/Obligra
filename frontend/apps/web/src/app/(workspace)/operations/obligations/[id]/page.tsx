@@ -31,6 +31,7 @@ const exceptionTypes = ["Extension", "TemporaryWaiver", "PermanentWaiver"] as co
 const blockClass = "rounded-xl border border-border bg-slate-50 p-4";
 const selectClass = "w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
 
+// Show recurrence and evidence context alongside the current obligation state.
 export default function ObligationDetailPage() {
   const params = useParams<{ id: string }>();
   const { state } = useAuth();

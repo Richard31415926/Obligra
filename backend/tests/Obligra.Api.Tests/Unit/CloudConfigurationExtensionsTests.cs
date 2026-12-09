@@ -6,6 +6,7 @@ using StackExchange.Redis;
 
 namespace Obligra.Api.Tests.Unit;
 
+// Verify how deployment settings translate into provider connection strings.
 public sealed class CloudConfigurationExtensionsTests
 {
     [Fact]

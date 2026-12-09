@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Obligations;
 
+// Identify the person responsible for upcoming work or review.
 public sealed class AssignObligationRequest
 {
     public Guid AssignedUserId { get; set; }

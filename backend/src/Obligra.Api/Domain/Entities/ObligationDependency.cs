@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Connect a predecessor to the obligation that may need to wait for it.
 public sealed class ObligationDependency : EntityBase
 {
     public Guid PredecessorObligationId { get; set; }

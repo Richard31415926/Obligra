@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Track the deadline and outcome of one period without replacing other occurrences.
 public sealed class ObligationCycle : EntityBase
 {
     public Guid ObligationId { get; set; }

@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Preserve the actor, action and target used to reconstruct a resource timeline.
 public sealed class AuditLog : EntityBase
 {
     public Guid? ActorUserId { get; set; }

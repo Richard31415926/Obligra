@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Contracts;
 
+// Supply the contract workspace with related operational records in one response.
 public sealed class ContractDetailResponse
 {
     public required Guid Id { get; init; }
@@ -11,6 +12,7 @@ public sealed class ContractDetailResponse
     public required ContractStatus Status { get; init; }
     public required RiskTier RiskTier { get; init; }
     public required string CounterpartyName { get; init; }
+    public Guid OwnerUserId { get; init; }
     public required string GoverningRegion { get; init; }
     public required DateOnly EffectiveDate { get; init; }
     public required DateOnly ExpirationDate { get; init; }

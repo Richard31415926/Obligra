@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Audit;
 
+// Expose an audit event with enough identity and target information to investigate a change.
 public sealed class AuditLogResponse
 {
     public required Guid Id { get; init; }

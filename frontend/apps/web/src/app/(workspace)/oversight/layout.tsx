@@ -1,4 +1,5 @@
 "use client";
+// Wrap management routes in the oversight navigation and layout.
 
 import { AuthGuard } from "@/components/workspace/auth-guard";
 import { OversightShell } from "@/components/layout/oversight-shell";

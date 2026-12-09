@@ -1,4 +1,5 @@
 "use client";
+// Expose notice deadlines and renewal work in the operations workspace.
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";

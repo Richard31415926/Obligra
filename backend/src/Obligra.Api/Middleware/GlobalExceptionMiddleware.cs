@@ -24,6 +24,7 @@ public sealed class GlobalExceptionMiddleware(
 
     private static async Task WriteProblemResponseAsync(HttpContext context, Exception exception)
     {
+        // Translate known domain and validation failures into a consistent API response.
         var (statusCode, title, errors) = exception switch
         {
             ValidationException validationEx => (

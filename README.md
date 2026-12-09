@@ -76,15 +76,7 @@ The local seed now produces a denser, more presentation-ready enterprise sample:
 
 ![Obligra Angular Evidence Review Workspace](docs/screenshots/angular-evidence-review.png)
 
-The original Next.js implementation is retained as a second client and demonstrates the same permission and workflow API through a React stack.
-
-### Next.js Operations Workboard
-
-![Obligra Operations Workboard](docs/screenshots/operations-workboard.png)
-
-### Next.js Obligation Detail
-
-![Obligra Obligation Detail](docs/screenshots/obligation-detail.png)
+Angular is the only maintained and deployed client. Legacy Next.js source is retained for reference only; it is not part of local Compose, CI, or deployments.
 
 ## Core Product Surfaces
 
@@ -322,7 +314,7 @@ Source: [diagrams/erd.mmd](diagrams/erd.mmd)
 - xUnit
 - Testcontainers for .NET
 
-### Angular Frontend (AWS reference client)
+### Angular Frontend
 - Angular 22
 - Standalone components and lazy routes
 - Signals and RxJS
@@ -330,18 +322,6 @@ Source: [diagrams/erd.mmd](diagrams/erd.mmd)
 - Reactive Forms
 - Functional guards and HTTP interceptors
 - SCSS design system
-
-### Next.js Frontend (retained reference client)
-- Next.js App Router
-- React
-- TypeScript
-- Tailwind CSS
-- shadcn-style UI primitives
-- TanStack Query
-- TanStack Table
-- Recharts
-- Zod
-- React Hook Form
 
 ### Infrastructure / DX
 - Docker and Docker Compose
@@ -375,7 +355,7 @@ Swagger is available in local development at `/swagger` on the API host.
 
 ## Demo Access
 
-The [hosted portfolio demo](https://obligra.13.238.47.134.sslip.io/login) uses individually provisioned accounts. Ask the project owner for access. The hosted demo does not publish passwords or permit business data changes.
+The [hosted portfolio demo](https://obligra.13.238.47.134.sslip.io/login) uses individually provisioned accounts. Ask the project owner for access. The hosted demo does not publish passwords. Authenticated accounts can perform the workflows allowed by their roles. The login page is public, but account creation requires a private, 24-hour administrator-issued invitation. Use synthetic data only; this is a shared, single-workspace demo, not a multi-tenant service.
 
 **Local development only:** the example accounts below use `Obligra!2026` in the Development environment. This password is not valid on the hosted demo.
 
@@ -403,7 +383,6 @@ Start from [.env.example](.env.example).
 | `POSTGRES_PORT` | Host PostgreSQL port | `5432` |
 | `REDIS_PORT` | Host Redis port | `6379` |
 | `API_PORT` | Host API port | `8081` |
-| `WEB_PORT` | Host web port | `3000` |
 | `ANGULAR_PORT` | Host Angular port | `4200` |
 | `JWT_ISSUER` | JWT issuer | `obligra-api` |
 | `JWT_AUDIENCE` | JWT audience | `obligra-web` |
@@ -411,9 +390,6 @@ Start from [.env.example](.env.example).
 
 ### Backend local env
 Start from [backend/src/Obligra.Api/.env.example](backend/src/Obligra.Api/.env.example)
-
-### Next.js local env
-Start from [frontend/apps/web/.env.example](frontend/apps/web/.env.example)
 
 The Angular development server uses [frontend/apps/angular/proxy.conf.json](frontend/apps/angular/proxy.conf.json) to proxy `/api` and `/health` to the Docker API at `http://localhost:8081`.
 
@@ -433,14 +409,6 @@ Default services:
 - Health: `http://localhost:8081/health`
 
 The Angular Nginx container proxies `/api` and `/health` to the API service, so the browser uses one origin and avoids local CORS configuration drift.
-
-To run the retained Next.js client as well:
-
-```bash
-docker compose up --build web
-```
-
-Next.js is then available at `http://localhost:3000`.
 
 If those ports are already taken on your machine, change them in `.env` before starting.
 
@@ -474,14 +442,6 @@ npm start
 
 For host-based Angular development, keep the checkout path free of `#` characters because Vite interprets them as URL fragments. The Docker workflow is unaffected.
 
-4. Optionally run the Next.js app:
-```bash
-cd frontend/apps/web
-cp .env.example .env.local
-npm ci
-npm run dev
-```
-
 ## Testing
 
 ### Backend
@@ -506,22 +466,12 @@ npm run build
 npm test
 ```
 
-### Next.js
-
-```bash
-cd frontend/apps/web
-npm run lint
-npm run build
-npm run test:e2e
-```
-
 ## CI
 
 Workflow file: [.github/workflows/ci.yml](.github/workflows/ci.yml)
 
 CI covers:
 - backend restore, build, test
-- Next.js install, lint, build
 - Angular production build and unit tests
 - AWS CDK type-check, template assertions, and CloudFormation synthesis
 

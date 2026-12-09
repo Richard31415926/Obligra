@@ -1,3 +1,4 @@
+# Manage the AWS reference environment explicitly through an operator-triggered workflow.
 name: Manage AWS Demo
 
 on:

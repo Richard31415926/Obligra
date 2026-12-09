@@ -1,3 +1,4 @@
+# Provide a minimal deployment shape for a static site on the shared host.
 services:
   web:
     image: ${APP_IMAGE}

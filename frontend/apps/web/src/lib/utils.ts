@@ -1,3 +1,4 @@
+// Combine class names while resolving conflicting Tailwind utility classes.
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 

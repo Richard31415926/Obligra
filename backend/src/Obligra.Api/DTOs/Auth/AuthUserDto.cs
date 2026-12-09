@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Auth;
 
+// Expose role and permission claims so the client can present the right actions.
 public sealed class AuthUserDto
 {
     public required Guid Id { get; init; }

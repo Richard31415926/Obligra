@@ -1,3 +1,4 @@
+# Provide a Java service example that joins the shared host networks.
 services:
   app:
     image: ${APP_IMAGE}

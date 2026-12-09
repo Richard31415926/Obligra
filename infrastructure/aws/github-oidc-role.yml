@@ -1,3 +1,4 @@
+# Let an approved GitHub workflow assume a scoped AWS role without static AWS keys.
 AWSTemplateFormatVersion: '2010-09-09'
 Description: One-time GitHub Actions OIDC deployment role for the Obligra portfolio environment
 

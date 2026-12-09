@@ -3,6 +3,7 @@ using Obligra.Api.DTOs.Auth;
 
 namespace Obligra.Api.Validators;
 
+// Check credential input format without revealing whether the account exists.
 public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
 {
     public LoginRequestValidator()

@@ -1,3 +1,4 @@
+# Map an app domain to its named upstream on the shared edge network.
 {{DOMAIN}} {
     encode zstd gzip
     reverse_proxy {{APP_SLUG}}-web:{{CONTAINER_PORT}}

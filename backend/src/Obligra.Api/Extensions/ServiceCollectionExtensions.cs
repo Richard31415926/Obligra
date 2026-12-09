@@ -55,6 +55,7 @@ public static class ServiceCollectionExtensions
             });
         });
 
+        // Keep the database, cache and outbox checks on the readiness path.
         var healthChecks = services.AddHealthChecks()
             .AddNpgSql(postgres, tags: ["ready"])
             .AddRedis(redis, tags: ["ready"])
@@ -75,6 +76,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<ICurrentUserAccessor, CurrentUserAccessor>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddSingleton<AccountInvitation>();
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IObligationWorkflowService, ObligationWorkflowService>();
         services.AddScoped<IRenewalRiskService, RenewalRiskService>();
@@ -83,6 +85,7 @@ public static class ServiceCollectionExtensions
         var messagingOptions = configuration.GetSection(MessagingOptions.SectionName).Get<MessagingOptions>()
             ?? new MessagingOptions();
 
+        // Select the delivery transport at startup so business workflows do not depend on a cloud SDK.
         if (messagingOptions.Transport.Equals("AwsSqs", StringComparison.OrdinalIgnoreCase))
         {
             if (string.IsNullOrWhiteSpace(messagingOptions.QueueUrl))

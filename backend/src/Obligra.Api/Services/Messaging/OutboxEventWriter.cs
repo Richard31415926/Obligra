@@ -6,6 +6,7 @@ using Obligra.Api.Domain.Entities;
 
 namespace Obligra.Api.Services.Messaging;
 
+// Stage integration events in the same EF context as workflow changes.
 public static class OutboxEventWriter
 {
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)

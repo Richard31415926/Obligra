@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Separate evidence decisions from the obligation lifecycle.
 public enum EvidenceReviewStatus
 {
     Pending = 1,

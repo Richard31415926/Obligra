@@ -1,3 +1,4 @@
+<!-- Render workspace navigation around the active routed feature. -->
 <div class="app-frame">
   <button class="mobile-menu" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle navigation">☰</button>
 
@@ -19,18 +20,22 @@
     <nav aria-label="Primary navigation">
       <div class="nav-label">Execution</div>
       @for (item of executionItems; track item.route) {
+        @if (visible(item)) {
         <a [routerLink]="item.route" routerLinkActive="active" (click)="closeMenu()">
           <span class="nav-glyph">{{ item.glyph }}</span>
           <span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
         </a>
+        }
       }
 
       <div class="nav-label governance">Governance</div>
       @for (item of governanceItems; track item.route) {
+        @if (visible(item)) {
         <a [routerLink]="item.route" routerLinkActive="active" (click)="closeMenu()">
           <span class="nav-glyph">{{ item.glyph }}</span>
           <span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
         </a>
+        }
       }
     </nav>
 

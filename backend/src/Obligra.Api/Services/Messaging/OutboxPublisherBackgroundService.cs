@@ -28,6 +28,7 @@ public sealed class OutboxPublisherBackgroundService(
             _options.Transport,
             _options.BatchSize);
 
+        // Run the first poll immediately, then wait between batches instead of polling continuously.
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(Math.Max(1, _options.PollIntervalSeconds)));
 
         do
@@ -44,6 +45,7 @@ public sealed class OutboxPublisherBackgroundService(
             {
                 break;
             }
+            // Log a failed polling iteration and let subsequent timer ticks try again.
             catch (Exception exception)
             {
                 logger.LogError(exception, "Outbox publishing iteration failed");
@@ -59,9 +61,11 @@ public sealed class OutboxPublisherBackgroundService(
         var now = DateTimeOffset.UtcNow;
         var lockId = Guid.NewGuid();
 
+        // Use a short claim transaction. PostgreSQL skips rows locked by other publishers.
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         List<OutboxMessage> messages;
+        // Use PostgreSQL row locks when available; the query fallback does not provide the same multi-worker guarantees.
         if (dbContext.Database.IsNpgsql())
         {
             messages = await dbContext.OutboxMessages
@@ -94,10 +98,12 @@ public sealed class OutboxPublisherBackgroundService(
         {
             message.Status = OutboxMessageStatus.Processing;
             message.LockId = lockId;
+            // Persist a lease so another worker can reclaim the item if this worker stops.
             message.LockedUntil = now.AddSeconds(Math.Max(10, _options.LockSeconds));
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        // Commit the lease before attempting network I/O so other workers can continue claiming rows.
         await transaction.CommitAsync(cancellationToken);
         return messages;
     }
@@ -106,6 +112,7 @@ public sealed class OutboxPublisherBackgroundService(
     {
         try
         {
+            // Publish outside the claim transaction; a crash before completion can cause redelivery.
             await publisher.PublishAsync(claimed, cancellationToken);
             await CompleteAsync(claimed, cancellationToken);
         }
@@ -120,6 +127,7 @@ public sealed class OutboxPublisherBackgroundService(
         await using var scope = scopeFactory.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ObligraDbContext>();
         var message = await dbContext.OutboxMessages
+            // Check the lease identifier so a stale worker cannot finalize a newly reclaimed item.
             .SingleAsync(x => x.Id == claimed.Id && x.LockId == claimed.LockId, cancellationToken);
 
         message.Status = OutboxMessageStatus.Published;
@@ -141,9 +149,11 @@ public sealed class OutboxPublisherBackgroundService(
             .SingleAsync(x => x.Id == claimed.Id && x.LockId == claimed.LockId, cancellationToken);
 
         message.AttemptCount++;
+        // Keep exhausted items in the outbox for inspection rather than retrying forever.
         message.Status = message.AttemptCount >= _options.MaxAttempts
             ? OutboxMessageStatus.DeadLettered
             : OutboxMessageStatus.Failed;
+        // Apply capped exponential backoff and stop retrying after the attempt limit.
         message.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(
             Math.Min(300, Math.Pow(2, message.AttemptCount)));
         message.LockId = null;

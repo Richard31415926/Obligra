@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 
+// Lazy-load each workspace feature rather than putting every screen in the initial bundle.
 export const routes: Routes = [
+  { path: 'accept-invitation', loadComponent: () => import('./features/workflows/account-access.component').then(m => m.AcceptInvitationComponent) },
   {
     path: 'login',
     loadComponent: () => import('./features/auth/login.component').then((module) => module.LoginComponent),
@@ -11,6 +13,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell.component').then((module) => module.ShellComponent),
     children: [
+      { path: 'workflows/:action', loadComponent: () => import('./features/workflows/workflow-form.component').then(m => m.WorkflowFormComponent) },
+      { path: 'evidence-register', loadComponent: () => import('./features/workflows/workflow-register.component').then(m => m.WorkflowRegisterComponent) },
+      { path: 'exceptions', loadComponent: () => import('./features/workflows/workflow-register.component').then(m => m.WorkflowRegisterComponent) },
+      { path: 'audit', loadComponent: () => import('./features/workflows/workflow-register.component').then(m => m.WorkflowRegisterComponent) },
+      { path: 'administration', loadComponent: () => import('./features/workflows/account-access.component').then(m => m.AdministrationComponent) },
       {
         path: 'operations',
         loadComponent: () =>

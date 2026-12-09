@@ -1,3 +1,4 @@
+/* Define the theme, shared page styles and UI primitives for the Next.js client. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

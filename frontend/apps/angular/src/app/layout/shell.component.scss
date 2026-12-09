@@ -1,3 +1,4 @@
+/* Lay out the workspace navigation and adapt it for smaller screens. */
 .app-frame { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
 .sidebar {
   background: #0e192f;

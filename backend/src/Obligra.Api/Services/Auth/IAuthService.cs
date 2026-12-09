@@ -2,6 +2,7 @@ using Obligra.Api.DTOs.Auth;
 
 namespace Obligra.Api.Services.Auth;
 
+// Separate credential checking, token rotation and profile queries from the controller.
 public interface IAuthService
 {
     Task<AuthResponse> LoginAsync(LoginRequest request, string ipAddress, CancellationToken cancellationToken);

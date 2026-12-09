@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Keep a dated review record separate from the current renewal state.
 public sealed class RenewalReview : EntityBase
 {
     public Guid RenewalRecordId { get; set; }

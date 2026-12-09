@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Describe the seriousness of a service-credit event.
 public enum ServiceCreditSeverity
 {
     Minor = 1,

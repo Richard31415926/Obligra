@@ -1,3 +1,4 @@
+// Define the typed data contracts shared by the Next.js client.
 export type ContractStatus =
   | "Draft"
   | "PendingApproval"

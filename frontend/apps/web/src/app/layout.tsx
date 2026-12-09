@@ -1,3 +1,4 @@
+// Set shared metadata, styles and providers for all Next.js routes.
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";

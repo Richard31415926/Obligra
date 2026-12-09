@@ -47,6 +47,7 @@ public static class PermissionCatalog
         FeatureFlagsWrite
     ];
 
+    // Roles bundle permissions; API policies check the capability needed for each operation.
     public static readonly IReadOnlyDictionary<RoleName, string[]> RoleMap = new Dictionary<RoleName, string[]>
     {
         [RoleName.PlatformAdmin] = All,

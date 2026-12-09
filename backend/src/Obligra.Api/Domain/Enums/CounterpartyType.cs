@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Identify the commercial relationship represented by a counterparty.
 public enum CounterpartyType
 {
     Vendor = 1,

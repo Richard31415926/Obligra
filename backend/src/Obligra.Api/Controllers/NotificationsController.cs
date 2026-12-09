@@ -15,6 +15,7 @@ public sealed class NotificationsController(
     ObligraDbContext dbContext,
     ICurrentUserAccessor currentUserAccessor) : ControllerBase
 {
+    // Keep the notification feed scoped to the signed-in user.
     [HttpGet]
     public async Task<ActionResult<PagedResponse<NotificationResponse>>> GetMyNotifications(
         [FromQuery] int page = 1,

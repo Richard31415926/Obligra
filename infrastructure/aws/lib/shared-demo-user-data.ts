@@ -1,3 +1,4 @@
+// Embed shared host scripts into Lightsail user data so bootstrap can run without a repository checkout.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 

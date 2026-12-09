@@ -33,6 +33,7 @@ const chartGrid = "#e2e8f0";
 const chartAxis = "#64748b";
 const queueCardClass = "rounded-xl border border-border bg-slate-50 p-4";
 
+// Present server-computed risk metrics for management rather than recomputing them in charts.
 export default function OversightDashboardPage() {
   const { state } = useAuth();
 

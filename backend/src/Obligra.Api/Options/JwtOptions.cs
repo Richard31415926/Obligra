@@ -1,5 +1,6 @@
 namespace Obligra.Api.Options;
 
+// Bind token issuer, audience, signing material and lifetimes from configuration.
 public sealed class JwtOptions
 {
     public const string SectionName = "Jwt";

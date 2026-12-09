@@ -1,4 +1,5 @@
 "use client";
+// Render the obligation register with its status, owner and due-date context.
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";

@@ -1,3 +1,4 @@
+<!-- Declare the API framework and dependencies for persistence, security and messaging. -->
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

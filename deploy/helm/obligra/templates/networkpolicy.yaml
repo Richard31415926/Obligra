@@ -1,3 +1,4 @@
+{{/* Describe the allowed network paths between the chart's workloads. */ -}}
 {{- if .Values.networkPolicy.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -43,5 +44,5 @@ spec:
               kubernetes.io/metadata.name: {{ .Values.networkPolicy.gatewayNamespace }}
       ports:
         - protocol: TCP
-          port: 3000
+          port: 8080
 {{- end }}

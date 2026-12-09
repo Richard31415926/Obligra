@@ -4,6 +4,7 @@ using Obligra.Api.DTOs.Obligations;
 
 namespace Obligra.Api.Validators;
 
+// Validate transition input before the workflow evaluates dependencies and evidence.
 public sealed class UpdateObligationStatusRequestValidator : AbstractValidator<UpdateObligationStatusRequest>
 {
     public UpdateObligationStatusRequestValidator()

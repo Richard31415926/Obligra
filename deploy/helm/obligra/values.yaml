@@ -1,3 +1,4 @@
+# Define the chart defaults that operators can override per environment.
 nameOverride: ""
 fullnameOverride: ""
 
@@ -9,7 +10,7 @@ images:
     tag: latest
     pullPolicy: IfNotPresent
   web:
-    repository: ghcr.io/richard31415926/obligra-web
+    repository: ghcr.io/richard31415926/obligra-angular
     tag: latest
     pullPolicy: IfNotPresent
 

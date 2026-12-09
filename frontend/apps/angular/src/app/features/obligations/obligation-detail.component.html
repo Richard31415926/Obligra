@@ -1,3 +1,4 @@
+<!-- Present cycle history, evidence state and dependencies alongside progress controls. -->
 <a class="back" routerLink="/obligations">← Obligation register</a>
 @if (error()) { <div class="alert">{{ error() }}</div> }
 @if (message()) { <div class="success-message">{{ message() }}</div> }
@@ -37,18 +38,39 @@
     </div>
 
     <aside class="side-column">
+      @if (session.hasPermission('evidence.submit') || session.hasPermission('exceptions.request') || session.hasPermission('obligations.assign')) {
+        <article class="panel action-card">
+          <div class="panel-header"><h2>Workflow Actions</h2></div>
+          <div class="new-comment">
+            @if (obligation.requiresEvidence && session.hasPermission('evidence.submit')) { <a class="button" routerLink="/workflows/submit-evidence" [queryParams]="{id: obligation.id}">Submit evidence</a> }
+            @if (session.hasPermission('exceptions.request')) { <a class="button secondary" routerLink="/workflows/request-exception" [queryParams]="{id: obligation.id}">Request exception</a> }
+            @if (session.hasPermission('obligations.assign')) { <a class="button secondary" routerLink="/workflows/assign" [queryParams]="{id: obligation.id}">Assign owner</a> }
+          </div>
+        </article>
+      }
+      @if (session.hasPermission('obligations.write')) {
       <article class="panel action-card">
         <div class="panel-header"><h2>Record Progress</h2><span>SERVER VALIDATED</span></div>
         <form [formGroup]="statusForm" (ngSubmit)="updateStatus()">
-          <div class="field"><label for="status">Target status</label><select class="select" id="status" formControlName="status"><option>Active</option><option>InProgress</option><option>AwaitingEvidence</option><option>UnderReview</option><option>Satisfied</option><option>AtRisk</option><option>Breached</option><option>Waived</option><option>Closed</option></select></div>
+          @if (obligation.cycles.length) {
+            <div class="field"><label for="cycleId">Cycle</label><select class="select" id="cycleId" formControlName="cycleId"><option value="">Parent obligation</option>
+              @for (cycle of obligation.cycles; track cycle.id) { <option [value]="cycle.id">{{ cycle.label }}</option> }
+            </select></div>
+          }
+          <div class="field"><label for="status">Target status</label><select class="select" id="status" formControlName="status"><option>InProgress</option><option>AwaitingEvidence</option><option>Satisfied</option>
+            @if (session.hasPermission('obligations.assign')) { <option>Active</option><option>UnderReview</option><option>AtRisk</option><option>Breached</option><option>Waived</option><option>Closed</option> }
+          </select></div>
           <div class="field"><label for="notes">Transition rationale</label><textarea class="textarea" id="notes" formControlName="notes" placeholder="Record progress, evidence context or remediation notes"></textarea></div>
           <button class="button" type="submit" [disabled]="saving()">{{ saving() ? 'Recording…' : 'Apply transition' }}</button>
         </form>
       </article>
+      }
 
       <article class="panel comments-card">
         <div class="panel-header"><h2>Comments</h2><span>{{ obligation.comments.length }}</span></div>
-        <div class="new-comment"><textarea class="textarea" [formControl]="comment" placeholder="Add operational context"></textarea><button class="button secondary" type="button" (click)="addComment()" [disabled]="saving() || comment.invalid">Add comment</button></div>
+        @if (session.hasPermission('obligations.write')) {
+          <div class="new-comment"><textarea class="textarea" [formControl]="comment" placeholder="Add operational context"></textarea><button class="button secondary" type="button" (click)="addComment()" [disabled]="saving() || comment.invalid">Add comment</button></div>
+        }
         <div class="comments">@for (item of obligation.comments; track item.id) { <div><strong>{{ item.createdBy }}</strong><time>{{ item.createdAt | date:'dd MMM, HH:mm' }}</time><p>{{ item.body }}</p></div> }</div>
       </article>
     </aside>

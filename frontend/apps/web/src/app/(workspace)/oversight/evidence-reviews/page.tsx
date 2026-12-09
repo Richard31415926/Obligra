@@ -17,6 +17,7 @@ import { api } from "@/lib/api";
 const blockClass = "rounded-xl border border-border bg-slate-50 p-4";
 const selectClass = "w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
 
+// Keep the review queue and selected evidence visible together when making a decision.
 export default function OversightEvidenceReviewsPage() {
   const { state } = useAuth();
   const queryClient = useQueryClient();
@@ -32,9 +33,11 @@ export default function OversightEvidenceReviewsPage() {
     enabled: Boolean(state?.token),
   });
 
+  // Select the first pending item when the reviewer has not explicitly picked a submission.
   const activeSelectedId = selectedId ?? queueQuery.data?.[0]?.id ?? null;
   const selectedSubmission = queueQuery.data?.find((item) => item.id === activeSelectedId) ?? null;
 
+  // Key review history to the active submission rather than sharing one history result across the queue.
   const historyQuery = useQuery({
     queryKey: ["evidence-history", activeSelectedId],
     queryFn: () => api.evidenceReviewHistory(state?.token ?? "", activeSelectedId ?? ""),
@@ -53,6 +56,7 @@ export default function OversightEvidenceReviewsPage() {
     onSuccess: async () => {
       setNotes("");
       setRejectionReason("");
+      // Refresh affected reads after the server commits the decision, including the portfolio backlog.
       await queryClient.invalidateQueries({ queryKey: ["evidence-queue"] });
       await queryClient.invalidateQueries({ queryKey: ["management-dashboard"] });
       if (activeSelectedId) {

@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Associate a discussion entry with the resource that the team is reviewing.
 public sealed class Comment : EntityBase
 {
     public string ResourceType { get; set; } = string.Empty;

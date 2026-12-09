@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Give the permission catalog a stable identifier for each supported role.
 public enum RoleName
 {
     PlatformAdmin = 1,

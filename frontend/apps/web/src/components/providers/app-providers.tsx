@@ -1,4 +1,5 @@
 "use client";
+// Mount shared client providers once so pages reuse authentication and query state.
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";

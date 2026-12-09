@@ -4,6 +4,7 @@ using Obligra.Api.DTOs.Exceptions;
 
 namespace Obligra.Api.Validators;
 
+// Validate the shape of the decision before the workflow applies any approved deadline.
 public sealed class ReviewExceptionRequestValidator : AbstractValidator<ReviewExceptionRequest>
 {
     public ReviewExceptionRequestValidator()

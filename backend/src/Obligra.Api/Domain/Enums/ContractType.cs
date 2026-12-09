@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Classify contracts by agreement type for portfolio filtering.
 public enum ContractType
 {
     MasterServiceAgreement = 1,

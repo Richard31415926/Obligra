@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Track the disposition of a service-credit event independently of severity.
 public enum ServiceCreditStatus
 {
     Open = 1,

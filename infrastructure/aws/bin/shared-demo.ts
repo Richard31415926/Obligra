@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Select shared-host sizing and settings from CDK context before creating the stack.
 import 'source-map-support/register.js';
 import { App } from 'aws-cdk-lib';
 import { SharedDemoHostStack } from '../lib/shared-demo-host-stack.js';

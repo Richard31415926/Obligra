@@ -1,3 +1,4 @@
+# Share basic source formatting conventions across editors.
 root = true
 
 [*]

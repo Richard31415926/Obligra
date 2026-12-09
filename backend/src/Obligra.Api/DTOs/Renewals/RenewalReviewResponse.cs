@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Renewals;
 
+// Expose a historical renewal review for the detail timeline.
 public sealed class RenewalReviewResponse
 {
     public required Guid Id { get; init; }

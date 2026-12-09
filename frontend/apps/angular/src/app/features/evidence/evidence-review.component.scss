@@ -1,3 +1,4 @@
+/* Separate the incoming queue visually from the decision form. */
 .page-heading { align-items: flex-end; display: flex; justify-content: space-between; margin-bottom: 1.2rem; }.page-heading .page-copy { margin-bottom: 0; }
 .queue-stat { box-shadow: none; min-width: 12rem; padding: .8rem 1rem; }.queue-stat span,.queue-stat strong { display:block; }.queue-stat span,.panel-header span { color:var(--muted);font-size:.58rem;font-weight:800;letter-spacing:.12em; }.queue-stat strong { font-family:'Manrope',sans-serif;font-size:1.5rem;margin-top:.25rem; }
 .success-message { background:var(--green-soft);border:1px solid #b4e6ce;border-radius:8px;color:#0c754b;font-size:.75rem;margin-bottom:1rem;padding:.75rem; }.alert { margin-bottom:1rem; }

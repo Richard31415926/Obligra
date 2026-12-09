@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Contracts;
 
+// Accept editable contract fields without exposing the persistence entity.
 public sealed class UpdateContractRequest
 {
     public string Title { get; set; } = string.Empty;

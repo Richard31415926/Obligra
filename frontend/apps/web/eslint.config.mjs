@@ -1,3 +1,4 @@
+// Use the framework's lint rules to catch common Next.js and TypeScript mistakes.
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";

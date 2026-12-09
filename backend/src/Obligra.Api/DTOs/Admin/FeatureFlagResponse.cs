@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Admin;
 
+// Report the current flag state without exposing EF tracking or storage fields.
 public sealed class FeatureFlagResponse
 {
     public required Guid Id { get; init; }

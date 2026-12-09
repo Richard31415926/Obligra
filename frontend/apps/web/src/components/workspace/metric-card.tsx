@@ -1,3 +1,4 @@
+// Display summary metrics consistently across workboards.
 import { Card, CardContent } from "@/components/ui/card";
 
 export function MetricCard({

@@ -1,3 +1,4 @@
+// Explain why a view has no records and where to continue.
 import { FileSearch2 } from "lucide-react";
 
 export function EmptyState({ title, description }: { title: string; description: string }) {

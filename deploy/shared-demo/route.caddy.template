@@ -1,29 +1,18 @@
 {{DOMAIN}} {
     encode zstd gzip
-    @session {
-        method POST
-        path /api/auth/login /api/auth/refresh /api/auth/logout
-    }
-    @demoWrite not method GET HEAD OPTIONS
-    @signInPages path / /login /login/ /index.html /api/auth/*
+    @signInPages path / /login /login/ /index.html /accept-invitation /api/auth/* /api/invitations*
     header @signInPages Cache-Control "no-store"
-    route {
-        handle @session {
-            reverse_proxy obligra-web:8080
-        }
-        handle @demoWrite {
-            respond "The public Obligra demo does not allow business data changes." 403
-        }
-        handle {
-            reverse_proxy obligra-web:8080
-        }
+    reverse_proxy obligra-web:8080 {
+        # Override any client-supplied identity hint before it reaches Nginx.
+        header_up X-Obligra-Client-IP {remote_host}
     }
 
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
+        Referrer-Policy "no-referrer"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         -Server
     }
 }

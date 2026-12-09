@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Provide a reusable label for portfolio classification.
 public sealed class Tag : EntityBase
 {
     public string Name { get; set; } = string.Empty;

@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Track a contract checkpoint independently of recurring obligations.
 public sealed class Milestone : EntityBase
 {
     public Guid ContractId { get; set; }

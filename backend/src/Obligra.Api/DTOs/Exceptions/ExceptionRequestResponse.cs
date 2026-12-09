@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Exceptions;
 
+// Expose both the requested exception and the resulting decision.
 public sealed class ExceptionRequestResponse
 {
     public required Guid Id { get; init; }

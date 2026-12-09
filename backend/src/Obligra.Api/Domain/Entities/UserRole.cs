@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Link a user to a role so one user can hold more than one role.
 public sealed class UserRole
 {
     public Guid UserId { get; set; }

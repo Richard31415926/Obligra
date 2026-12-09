@@ -66,6 +66,7 @@ async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<
   return (await response.json()) as T;
 }
 
+// Centralize API calls for the Next.js client rather than duplicating request logic in pages.
 export const api = {
   login(email: string, password: string) {
     return apiFetch<AuthResponse>("/api/auth/login", {

@@ -5,6 +5,7 @@ using Obligra.Api.DTOs.Obligations;
 
 namespace Obligra.Api.Services.Workflows;
 
+// Expose workflow commands without placing transition rules in controllers.
 public interface IObligationWorkflowService
 {
     Task ActivateContractAsync(Guid contractId, Guid actorUserId, string approvalNotes, CancellationToken cancellationToken);

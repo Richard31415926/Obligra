@@ -1,3 +1,4 @@
+# Describe the chart package independently of environment-specific deployment values.
 apiVersion: v2
 name: obligra
 description: Enterprise contract obligation operations platform

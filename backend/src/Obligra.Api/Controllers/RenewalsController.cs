@@ -21,6 +21,7 @@ public sealed class RenewalsController(
     IAuditService auditService) : ControllerBase
 {
     [HttpGet]
+    // The renewal list is driven by notice deadlines, which are distinct from expiration dates.
     public async Task<ActionResult<PagedResponse<RenewalListItemResponse>>> GetRenewals(
         [FromQuery] RenewalListQuery query,
         CancellationToken cancellationToken)

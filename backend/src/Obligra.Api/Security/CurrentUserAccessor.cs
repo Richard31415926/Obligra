@@ -2,6 +2,7 @@ using System.Security.Claims;
 
 namespace Obligra.Api.Security;
 
+// Read the caller's identity and roles from the authenticated request principal.
 public interface ICurrentUserAccessor
 {
     Guid? UserId { get; }

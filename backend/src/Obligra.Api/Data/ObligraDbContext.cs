@@ -35,6 +35,7 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
     public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
+    // Define relational constraints and indexes for the API's lookup and queue access patterns.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -189,6 +190,7 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Use application-generated row versions so EF can detect stale writes.
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             if (!typeof(EntityBase).IsAssignableFrom(entityType.ClrType))
@@ -203,6 +205,7 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
         }
     }
 
+    // Apply tracked-entity metadata before persisting workflow changes.
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         ApplyTimestamps();
@@ -224,6 +227,7 @@ public sealed class ObligraDbContext(DbContextOptions<ObligraDbContext> options)
         foreach (var entry in entries)
         {
             entry.Entity.UpdatedAt = DateTimeOffset.UtcNow;
+            // Replace the concurrency token on each change so stale writers can be detected without a database-generated value.
             entry.Entity.RowVersion = Guid.NewGuid().ToByteArray();
             if (entry.State == EntityState.Added)
             {

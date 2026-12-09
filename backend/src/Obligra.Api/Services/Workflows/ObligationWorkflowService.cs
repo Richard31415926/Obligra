@@ -13,18 +13,21 @@ public sealed class ObligationWorkflowService(
     ObligraDbContext dbContext,
     IAuditService auditService) : IObligationWorkflowService
 {
+    // Persist activation, version changes and initial obligation work in one save.
     public async Task ActivateContractAsync(
         Guid contractId,
         Guid actorUserId,
         string approvalNotes,
         CancellationToken cancellationToken)
     {
+        // Load the contract and related records together because activation changes all three sets of state.
         var contract = await dbContext.Contracts
             .Include(x => x.Obligations)
             .Include(x => x.Versions)
             .SingleOrDefaultAsync(x => x.Id == contractId, cancellationToken)
             ?? throw new KeyNotFoundException("Contract not found.");
 
+        // Reject repeated activation before creating another current version or opening more work.
         if (contract.Status is not (ContractStatus.Draft or ContractStatus.PendingApproval))
         {
             throw new InvalidOperationException("Only draft or pending contracts can be activated.");
@@ -42,11 +45,13 @@ public sealed class ObligationWorkflowService(
 
         contract.Status = ContractStatus.Active;
 
+        // Keep version history intact while moving the current marker to the new version.
         foreach (var version in contract.Versions)
         {
             version.IsCurrent = false;
         }
 
+        // Sequence numbers are scoped to the contract. The database also enforces uniqueness for that pair.
         var nextVersion = contract.Versions.Count == 0 ? 1 : contract.Versions.Max(x => x.VersionNumber) + 1;
         dbContext.ContractVersions.Add(new ContractVersion
         {
@@ -76,6 +81,7 @@ public sealed class ObligationWorkflowService(
             }
         }
 
+        // Stage the activation event in the same EF save as the business changes; broker delivery happens later.
         dbContext.EnqueueIntegrationEvent(
             IntegrationEventTypes.ContractActivated,
             "Contract",
@@ -92,6 +98,7 @@ public sealed class ObligationWorkflowService(
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        // Activation is saved before the audit call. These two saves do not share an explicit transaction here.
         await auditService.WriteAsync(
             actorUserId,
             AuditActionType.Activate,
@@ -115,6 +122,7 @@ public sealed class ObligationWorkflowService(
             .SingleOrDefaultAsync(x => x.Id == obligationId, cancellationToken)
             ?? throw new KeyNotFoundException("Obligation not found.");
 
+        // A hard dependency blocks status changes until the predecessor is satisfied.
         if (obligation.DependencyPredecessors.Any(x =>
                 x.IsHardBlock &&
                 x.PredecessorObligation.Status != ObligationStatus.Satisfied))
@@ -122,9 +130,12 @@ public sealed class ObligationWorkflowService(
             throw new InvalidOperationException("Obligation is blocked by unresolved dependencies.");
         }
 
+        // Require a persisted approval; the client cannot bypass evidence review.
         if (request.Status == ObligationStatus.Satisfied && obligation.RequiresEvidence)
         {
-            var hasApprovedEvidence = obligation.EvidenceSubmissions.Any(x => x.ReviewStatus == EvidenceReviewStatus.Approved);
+            // Approval for a previous cycle does not satisfy the next occurrence.
+            var hasApprovedEvidence = obligation.EvidenceSubmissions.Any(x =>
+                x.ReviewStatus == EvidenceReviewStatus.Approved && x.ObligationCycleId == request.CycleId);
             if (!hasApprovedEvidence)
             {
                 throw new InvalidOperationException("Obligation requires approved evidence before being satisfied.");
@@ -133,6 +144,7 @@ public sealed class ObligationWorkflowService(
 
         if (request.CycleId.HasValue)
         {
+            // Resolve the cycle through this obligation so a cycle from another obligation cannot be updated here.
             var cycle = obligation.Cycles.SingleOrDefault(x => x.Id == request.CycleId.Value)
                 ?? throw new KeyNotFoundException("Obligation cycle not found.");
 
@@ -145,6 +157,7 @@ public sealed class ObligationWorkflowService(
         var previousStatus = obligation.Status;
         obligation.Status = request.Status;
 
+        // Apply the overdue rule to the parent state after recording the requested cycle status.
         if (obligation.DueDate is { } dueDate && dueDate < DateOnly.FromDateTime(DateTime.UtcNow) && request.Status != ObligationStatus.Satisfied)
         {
             obligation.Status = ObligationStatus.Overdue;
@@ -187,6 +200,7 @@ public sealed class ObligationWorkflowService(
             .SingleOrDefaultAsync(x => x.Id == obligationId, cancellationToken)
             ?? throw new KeyNotFoundException("Obligation not found.");
 
+        // Check that the target user exists before changing ownership or creating a notification.
         var userExists = await dbContext.Users.AnyAsync(x => x.Id == request.AssignedUserId, cancellationToken);
         if (!userExists)
         {
@@ -197,6 +211,7 @@ public sealed class ObligationWorkflowService(
         {
             obligation.OwnerUserId = request.AssignedUserId;
 
+            // Clear old primary markers without deleting earlier assignment records.
             var primaryAssignments = await dbContext.ObligationAssignments
                 .Where(x => x.ObligationId == obligationId && x.IsPrimary)
                 .ToListAsync(cancellationToken);
@@ -256,6 +271,7 @@ public sealed class ObligationWorkflowService(
         return assignment;
     }
 
+    // Submission starts review rather than completing an obligation.
     public async Task<EvidenceSubmission> SubmitEvidenceAsync(
         SubmitEvidenceRequest request,
         Guid actorUserId,
@@ -271,6 +287,15 @@ public sealed class ObligationWorkflowService(
             throw new InvalidOperationException("This obligation does not require evidence.");
         }
 
+        if (request.ObligationCycleId is { } cycleId && !obligation.Cycles.Any(x => x.Id == cycleId))
+            throw new InvalidOperationException("The selected cycle does not belong to this obligation.");
+        if (obligation.IsRecurring && request.ObligationCycleId is null)
+            throw new InvalidOperationException("Select the reporting cycle for this evidence.");
+        if (!Uri.TryCreate(request.EvidenceUri, UriKind.Absolute, out var uri) ||
+            uri.Scheme is not ("https" or "s3"))
+            throw new InvalidOperationException("Evidence references must use HTTPS or S3.");
+
+        // Record the URI as metadata; never fetch a user-supplied URL from the server.
         var submission = new EvidenceSubmission
         {
             ObligationId = request.ObligationId,
@@ -296,6 +321,7 @@ public sealed class ObligationWorkflowService(
             }
         }
 
+        // Only enqueue a review notification when a reviewer is assigned.
         if (obligation.ReviewerUserId.HasValue)
         {
             dbContext.Notifications.Add(new Notification
@@ -348,6 +374,7 @@ public sealed class ObligationWorkflowService(
             .SingleOrDefaultAsync(x => x.Id == evidenceSubmissionId, cancellationToken)
             ?? throw new KeyNotFoundException("Evidence submission not found.");
 
+        // Reject a second decision on a submission that is no longer pending.
         if (submission.ReviewStatus != EvidenceReviewStatus.Pending)
         {
             throw new InvalidOperationException("Evidence submission is not pending review.");
@@ -358,6 +385,7 @@ public sealed class ObligationWorkflowService(
         submission.CurrentReviewerUserId = actorUserId;
         submission.RejectionReason = request.Decision == EvidenceReviewStatus.Rejected ? request.RejectionReason : null;
 
+        // Store a separate review row for the decision and rationale, alongside the submission's current status.
         dbContext.EvidenceReviews.Add(new EvidenceReview
         {
             EvidenceSubmissionId = submission.Id,
@@ -367,6 +395,7 @@ public sealed class ObligationWorkflowService(
             RejectionReason = request.RejectionReason
         });
 
+        // Approval closes the linked cycle; rejection reopens it and notifies the submitter.
         if (request.Decision == EvidenceReviewStatus.Approved)
         {
             submission.Obligation.Status = ObligationStatus.Satisfied;
@@ -433,6 +462,7 @@ public sealed class ObligationWorkflowService(
             .SingleOrDefaultAsync(x => x.Id == request.ObligationId, cancellationToken)
             ?? throw new KeyNotFoundException("Obligation not found.");
 
+        // For cycle-specific requests, capture that cycle's original due date rather than the parent date.
         var effectiveDueDate = request.ObligationCycleId.HasValue
             ? obligation.Cycles.SingleOrDefault(x => x.Id == request.ObligationCycleId)?.DueDate
             : obligation.DueDate;
@@ -454,6 +484,7 @@ public sealed class ObligationWorkflowService(
             Justification = request.Justification
         };
 
+        // Opening a request flags risk without moving the deadline before approval.
         dbContext.ExceptionRequests.Add(exceptionRequest);
         obligation.Status = ObligationStatus.AtRisk;
 
@@ -519,6 +550,7 @@ public sealed class ObligationWorkflowService(
 
                 exceptionRequest.NewDueDate = request.ApprovedDueDate;
 
+                // A cycle-specific extension affects that occurrence rather than the parent deadline.
                 if (exceptionRequest.ObligationCycle is not null)
                 {
                     exceptionRequest.ObligationCycle.DueDate = request.ApprovedDueDate.Value;
@@ -530,6 +562,7 @@ public sealed class ObligationWorkflowService(
                 }
             }
 
+            // Represent waivers as a status change rather than inventing a replacement due date.
             if (exceptionRequest.Type is ExceptionType.TemporaryWaiver or ExceptionType.PermanentWaiver)
             {
                 exceptionRequest.Obligation.Status = ObligationStatus.Waived;
@@ -541,6 +574,7 @@ public sealed class ObligationWorkflowService(
         }
         else
         {
+            // On rejection, leave the original date in place and recalculate whether the work is overdue.
             exceptionRequest.Obligation.Status = exceptionRequest.Obligation.DueDate < DateOnly.FromDateTime(DateTime.UtcNow)
                 ? ObligationStatus.Overdue
                 : ObligationStatus.Active;
@@ -592,6 +626,7 @@ public sealed class ObligationWorkflowService(
 
     public async Task<int> GenerateRecurringCyclesAsync(DateOnly throughDate, CancellationToken cancellationToken)
     {
+        // Generate future periods for recurring obligations that have not been closed.
         var recurringObligations = await dbContext.Obligations
             .Include(x => x.Cycles)
             .Where(x => x.IsRecurring && x.Status != ObligationStatus.Closed)
@@ -602,6 +637,7 @@ public sealed class ObligationWorkflowService(
         foreach (var obligation in recurringObligations)
         {
             var createdForObligation = 0;
+            // Continue after the latest recorded period without replacing existing cycle history.
             var cursor = obligation.Cycles.OrderByDescending(x => x.PeriodEnd).FirstOrDefault()?.PeriodEnd
                 ?? obligation.StartDate
                 ?? obligation.DueDate
@@ -612,6 +648,7 @@ public sealed class ObligationWorkflowService(
                 var (start, end, dueDate, label) = GetNextCycle(obligation, cursor);
                 cursor = end;
 
+                // Skip date ranges that are already tracked when generation runs again.
                 var exists = obligation.Cycles.Any(x => x.PeriodStart == start && x.PeriodEnd == end);
                 if (exists)
                 {
@@ -659,6 +696,7 @@ public sealed class ObligationWorkflowService(
 
     private static decimal ComputeCycleRisk(ObligationCycle cycle)
     {
+        // Use calendar-day arithmetic and cap the score so long delays do not exceed the risk scale.
         var daysOverdue = DateOnly.FromDateTime(DateTime.UtcNow).DayNumber - cycle.DueDate.DayNumber;
         if (daysOverdue <= 0)
         {
@@ -670,6 +708,7 @@ public sealed class ObligationWorkflowService(
 
     private static ObligationCycle? BuildInitialCycle(Obligation obligation)
     {
+        // Do not add a second initial cycle to an obligation with history.
         if (obligation.Cycles.Count > 0)
         {
             return null;
@@ -694,6 +733,7 @@ public sealed class ObligationWorkflowService(
     private static (DateOnly Start, DateOnly End, DateOnly DueDate, string Label) GetNextCycle(Obligation obligation, DateOnly cursor)
     {
         var frequency = ParseFrequency(obligation.RecurrenceRule);
+        // Periods are inclusive: begin one day after the previous end and subtract one day from the next boundary.
         var start = cursor.AddDays(1);
 
         DateOnly end;
@@ -717,6 +757,7 @@ public sealed class ObligationWorkflowService(
 
     private static string ParseFrequency(string? rule)
     {
+        // This parser supports a small frequency subset and defaults to monthly; it is not a full RRULE implementation.
         if (string.IsNullOrWhiteSpace(rule))
         {
             return "MONTHLY";

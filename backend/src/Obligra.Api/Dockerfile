@@ -1,3 +1,4 @@
+# Publish with the SDK stage, then copy only the published output into the runtime image.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY backend/src/Obligra.Api/Obligra.Api.csproj backend/src/Obligra.Api/

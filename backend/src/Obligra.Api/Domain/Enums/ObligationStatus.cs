@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Represent lifecycle states used by the workflow and operational views.
 public enum ObligationStatus
 {
     Draft = 1,

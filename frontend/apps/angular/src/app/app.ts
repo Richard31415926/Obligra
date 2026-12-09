@@ -1,3 +1,4 @@
+// Keep the application root small; workspace features render through the router.
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 

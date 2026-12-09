@@ -16,6 +16,7 @@ builder.Services.AddObligraCore(builder.Configuration);
 
 var app = builder.Build();
 
+// Establish the correlation ID before request logging and error handling.
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseSerilogRequestLogging();
 app.UseMiddleware<GlobalExceptionMiddleware>();
@@ -27,9 +28,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("ClientApps");
+// Validate the caller's identity before checking endpoint permissions.
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Liveness checks the process; readiness also checks its dependencies.
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false

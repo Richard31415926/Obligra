@@ -3,6 +3,7 @@ using StackExchange.Redis;
 
 namespace Obligra.Api.Extensions;
 
+// Build provider connection strings from separate deployment variables when those variables are supplied.
 public static class CloudConfigurationExtensions
 {
     public static void AddCloudConnectionStrings(this ConfigurationManager configuration)

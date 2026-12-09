@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Provide a consistent risk classification across filters and reports.
 public enum RiskTier
 {
     Low = 1,

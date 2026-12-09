@@ -1,3 +1,4 @@
+/* Keep the detail hierarchy readable as record sections expand. */
 .back { color: var(--blue); display: inline-block; font-size: .72rem; font-weight: 800; margin-bottom: .8rem; }
 .record-head { border-top: 4px solid var(--blue); box-shadow: none; display: grid; gap: 2rem; grid-template-columns: 1fr 19rem; padding: 1.4rem 1.5rem; }
 .record-title > p { color: var(--muted); line-height: 1.65; max-width: 55rem; }

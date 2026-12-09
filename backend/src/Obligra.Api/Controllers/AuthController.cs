@@ -24,6 +24,7 @@ public sealed class AuthController(
     }
 
     [AllowAnonymous]
+    // Exchange a refresh token for a new token pair without resending the password.
     [HttpPost("refresh")]
     public async Task<ActionResult<AuthResponse>> Refresh(
         [FromBody] RefreshRequest request,

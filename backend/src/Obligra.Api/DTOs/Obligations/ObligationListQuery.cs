@@ -3,6 +3,7 @@ using Obligra.Api.DTOs.Common;
 
 namespace Obligra.Api.DTOs.Obligations;
 
+// Describe server-side filtering and ordering for the obligation workspace.
 public sealed class ObligationListQuery : PagedRequest
 {
     public Guid? ContractId { get; set; }

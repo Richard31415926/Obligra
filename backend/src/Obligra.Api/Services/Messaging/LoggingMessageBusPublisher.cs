@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Entities;
 
 namespace Obligra.Api.Services.Messaging;
 
+// Use log-based event delivery in environments without a managed broker.
 public sealed class LoggingMessageBusPublisher(
     ILogger<LoggingMessageBusPublisher> logger) : IMessageBusPublisher
 {

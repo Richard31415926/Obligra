@@ -5,6 +5,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Services.Workflows;
 
+// Persist action, actor, target and correlation data for resource history and audit queries.
 public sealed class AuditService(
     ObligraDbContext dbContext,
     IHttpContextAccessor httpContextAccessor) : IAuditService
@@ -17,6 +18,7 @@ public sealed class AuditService(
         object metadata,
         CancellationToken cancellationToken)
     {
+        // Reuse the HTTP trace identifier when present; background callers still receive a searchable correlation value.
         var correlationId = httpContextAccessor.HttpContext?.TraceIdentifier
             ?? Guid.NewGuid().ToString("N");
 

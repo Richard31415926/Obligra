@@ -1,3 +1,4 @@
+{{/* Share release names, labels and selectors across the chart templates. */ -}}
 {{- define "obligra.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}

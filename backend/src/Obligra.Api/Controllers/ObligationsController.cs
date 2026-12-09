@@ -130,6 +130,7 @@ public sealed class ObligationsController(
     }
 
     [HttpGet("{id:guid}")]
+    // Load the related cycles, dependencies and timeline for a single obligation.
     public async Task<ActionResult<ObligationDetailResponse>> GetObligation(Guid id, CancellationToken cancellationToken)
     {
         var obligation = await dbContext.Obligations
@@ -228,6 +229,7 @@ public sealed class ObligationsController(
 
     [HttpPatch("{id:guid}/status")]
     [Authorize(Policy = PermissionCatalog.ObligationsWrite)]
+    // Delegate the business decision to the workflow service rather than trusting the UI.
     public async Task<IActionResult> UpdateStatus(
         Guid id,
         [FromBody] UpdateObligationStatusRequest request,
@@ -236,6 +238,11 @@ public sealed class ObligationsController(
         var actor = currentUserAccessor.UserId
             ?? throw new UnauthorizedAccessException("Authentication required.");
 
+        if (!await CanChangeObligation(id, actor, cancellationToken))
+            return Forbid();
+        if (!currentUserAccessor.Permissions.Contains(PermissionCatalog.ObligationsAssign) &&
+            request.Status is not (ObligationStatus.InProgress or ObligationStatus.AwaitingEvidence or ObligationStatus.Satisfied))
+            return Forbid();
         await workflowService.UpdateObligationStatusAsync(id, request, actor, cancellationToken);
         return NoContent();
     }
@@ -270,6 +277,9 @@ public sealed class ObligationsController(
             return NotFound();
         }
 
+        if (!await CanChangeObligation(id, actor, cancellationToken))
+            return Forbid();
+
         dbContext.Comments.Add(new Comment
         {
             ResourceType = "Obligation",
@@ -283,7 +293,7 @@ public sealed class ObligationsController(
     }
 
     [HttpPost("recurrence/generate")]
-    [Authorize(Policy = PermissionCatalog.ObligationsWrite)]
+    [Authorize(Policy = PermissionCatalog.ObligationsAssign)]
     public async Task<ActionResult<object>> GenerateRecurringCycles(CancellationToken cancellationToken)
     {
         var created = await workflowService.GenerateRecurringCyclesAsync(
@@ -292,4 +302,9 @@ public sealed class ObligationsController(
 
         return Ok(new { created });
     }
+
+    private Task<bool> CanChangeObligation(Guid id, Guid actor, CancellationToken cancellationToken) =>
+        currentUserAccessor.Permissions.Contains(PermissionCatalog.ObligationsAssign)
+            ? Task.FromResult(true)
+            : dbContext.Obligations.AnyAsync(x => x.Id == id && x.OwnerUserId == actor && x.DeletedAt == null, cancellationToken);
 }

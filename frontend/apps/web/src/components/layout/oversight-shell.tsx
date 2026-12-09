@@ -1,4 +1,5 @@
 "use client";
+// Keep portfolio and approval navigation distinct from operational execution.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";

@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Common;
 
+// Return the execution backlog and due work for the signed-in operator.
 public sealed class OperationsWorkspaceResponse
 {
     public required int MyDueSoonCount { get; init; }

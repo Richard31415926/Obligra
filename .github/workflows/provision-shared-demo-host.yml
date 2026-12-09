@@ -1,3 +1,4 @@
+# Resolve an active Lightsail bundle before provisioning the shared host.
 name: Provision Shared Demo Host
 
 on:

@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Record the configured state of a named feature.
 public sealed class FeatureFlag : EntityBase
 {
     public string Key { get; set; } = string.Empty;

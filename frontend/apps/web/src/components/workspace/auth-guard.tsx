@@ -1,4 +1,5 @@
 "use client";
+// Handle client-side session redirects; API policies remain the authorization boundary.
 
 import { useEffect, type PropsWithChildren } from "react";
 import { useRouter } from "next/navigation";

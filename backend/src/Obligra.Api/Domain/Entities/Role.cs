@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Group access capabilities into a named enterprise role.
 public sealed class Role : EntityBase
 {
     public string Name { get; set; } = string.Empty;

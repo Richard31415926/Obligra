@@ -1,3 +1,4 @@
+# Provide a Node API example for onboarding another project onto the host.
 services:
   app:
     image: ${APP_IMAGE}

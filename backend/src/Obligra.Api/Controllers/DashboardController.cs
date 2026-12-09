@@ -25,6 +25,7 @@ public sealed class DashboardController(
         return Ok(data);
     }
 
+    // Build an execution queue for the signed-in caller rather than a portfolio-wide risk report.
     [HttpGet("operations")]
     [Authorize(Policy = PermissionCatalog.ObligationsRead)]
     public async Task<ActionResult<OperationsWorkspaceResponse>> GetOperationsWorkspace(
@@ -34,8 +35,10 @@ public sealed class DashboardController(
             ?? throw new UnauthorizedAccessException("Authentication required.");
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        // This workboard uses a fixed 14-day horizon; the management dashboard uses its configured window.
         var dueSoon = today.AddDays(14);
 
+        // Scope the execution counters and next-work query to the current obligation owner.
         var mine = dbContext.Obligations.AsNoTracking().Where(x => x.OwnerUserId == userId);
 
         var dueSoonCount = await mine.CountAsync(x => x.DueDate >= today && x.DueDate <= dueSoon && x.Status != ObligationStatus.Satisfied, cancellationToken);

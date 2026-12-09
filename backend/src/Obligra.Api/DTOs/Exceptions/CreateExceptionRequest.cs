@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Exceptions;
 
+// Describe the requested change and justification separately from any approval.
 public sealed class CreateExceptionRequest
 {
     public Guid ObligationId { get; set; }

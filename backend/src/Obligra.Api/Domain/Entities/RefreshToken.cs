@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Store a digest and rotation metadata instead of the raw token returned to the client.
 public sealed class RefreshToken : EntityBase
 {
     public Guid UserId { get; set; }

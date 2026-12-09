@@ -20,6 +20,7 @@ docker exec \
   -e PGPASSWORD="$POSTGRES_ADMIN_PASSWORD" \
   portfolio-postgres \
   pg_dumpall -U "$POSTGRES_ADMIN_USER" | gzip -9 > "$temporary"
+# Publish the backup only after the compressed dump finishes successfully.
 mv "$temporary" "$destination"
 find "$backup_dir" -type f -name 'portfolio-*.sql.gz' -mtime +7 -delete
 

@@ -1,3 +1,4 @@
+{{/* Inject non-secret runtime configuration separately from credentials. */ -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:

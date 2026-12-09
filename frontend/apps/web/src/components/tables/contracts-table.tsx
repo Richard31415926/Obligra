@@ -1,4 +1,5 @@
 "use client";
+// Render contract rows and table interactions without owning portfolio business rules.
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";

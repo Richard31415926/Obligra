@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Record the review decision and rationale separately from the submission state.
 public sealed class EvidenceReview : EntityBase
 {
     public Guid EvidenceSubmissionId { get; set; }

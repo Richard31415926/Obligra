@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Keep a numbered record of contract changes instead of overwriting version history.
 public sealed class ContractVersion : EntityBase
 {
     public Guid ContractId { get; set; }

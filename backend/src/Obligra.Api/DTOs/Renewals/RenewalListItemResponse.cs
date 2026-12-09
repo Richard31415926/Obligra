@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Renewals;
 
+// Surface notice timing and negotiation status in the renewal list.
 public sealed class RenewalListItemResponse
 {
     public required Guid Id { get; init; }

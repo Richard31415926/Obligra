@@ -15,6 +15,7 @@ import { StatusPillComponent } from '../../shared/status-pill.component';
   styleUrl: './obligations-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+// Keep filters local but load matching rows and pagination metadata from the API.
 export class ObligationsListComponent {
   private readonly destroyRef = inject(DestroyRef);
   readonly search = new FormControl('', { nonNullable: true });

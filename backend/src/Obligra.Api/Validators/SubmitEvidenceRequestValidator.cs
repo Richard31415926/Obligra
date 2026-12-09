@@ -3,6 +3,7 @@ using Obligra.Api.DTOs.Evidence;
 
 namespace Obligra.Api.Validators;
 
+// Validate evidence metadata at the API boundary; business rules run in the workflow service.
 public sealed class SubmitEvidenceRequestValidator : AbstractValidator<SubmitEvidenceRequest>
 {
     public SubmitEvidenceRequestValidator()

@@ -1,3 +1,4 @@
+// Give dashboards a consistent presentation for a metric, label and visual emphasis.
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({

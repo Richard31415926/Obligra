@@ -12,6 +12,7 @@ public sealed class RenewalRiskService(
     public async Task<int> RefreshRenewalRiskFlagsAsync(CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        // Compare the notice deadline, not the expiration date, with the configured horizon.
         var threshold = today.AddDays(options.Value.NoticeWindowDays);
 
         var contracts = await dbContext.Contracts

@@ -1,3 +1,4 @@
+// Map status values to readable labels and presentation without changing business state.
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 @Component({

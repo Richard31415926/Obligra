@@ -9,6 +9,7 @@ using Obligra.Api.Tests.Fixtures;
 
 namespace Obligra.Api.Tests.Integration;
 
+// Exercise the running API through HTTP with real dependency wiring.
 public sealed class ApiSmokeTests : IClassFixture<PostgresContainerFixture>
 {
     private readonly PostgresContainerFixture _fixture;
@@ -35,6 +36,39 @@ public sealed class ApiSmokeTests : IClassFixture<PostgresContainerFixture>
                     config.AddInMemoryCollection(values);
                 });
             });
+    }
+
+    [Fact]
+    public async Task Invite_RequiresAdmin_AndCanOnlyBeRedeemedOnce()
+    {
+        if (!_fixture.IsAvailable) return;
+
+        var client = _factory.CreateClient();
+        var email = $"invite-{Guid.NewGuid():N}@example.test";
+        var request = new { email, role = "READ_ONLY_AUDITOR" };
+        var anonymous = await client.PostAsJsonAsync("/api/invitations", request);
+        anonymous.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        var admin = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+        {
+            Email = "admin@obligra.demo", Password = "Obligra!2026"
+        });
+        admin.EnsureSuccessStatusCode();
+        var session = await admin.Content.ReadFromJsonAsync<AuthResponse>();
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", session!.AccessToken);
+        var issue = await client.PostAsJsonAsync("/api/invitations", request);
+        issue.EnsureSuccessStatusCode();
+        var link = await issue.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+        client.DefaultRequestHeaders.Authorization = null;
+
+        var claim = new { token = link!["token"], fullName = "Invite Test", password = Guid.NewGuid().ToString("N") };
+        (await client.PostAsJsonAsync("/api/invitations/accept", claim)).StatusCode.Should().Be(HttpStatusCode.Created);
+        (await client.PostAsJsonAsync("/api/invitations/accept", claim)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var login = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest { Email = email, Password = claim.password });
+        login.EnsureSuccessStatusCode();
+        var invitee = await login.Content.ReadFromJsonAsync<AuthResponse>();
+        invitee!.User.Roles.Should().Equal("READ_ONLY_AUDITOR");
     }
 
     [Fact]

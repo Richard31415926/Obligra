@@ -1,3 +1,4 @@
+# Run the shared PostgreSQL, Redis and reverse proxy separately from each app release.
 name: portfolio-platform
 
 services:

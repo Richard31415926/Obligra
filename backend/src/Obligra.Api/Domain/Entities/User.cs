@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Store identity and account state separately from role memberships and refresh tokens.
 public sealed class User : EntityBase
 {
     public string FullName { get; set; } = string.Empty;

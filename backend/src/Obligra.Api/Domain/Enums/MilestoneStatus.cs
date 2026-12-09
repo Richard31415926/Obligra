@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Represent progress against a contract checkpoint.
 public enum MilestoneStatus
 {
     Planned = 1,

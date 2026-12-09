@@ -1,3 +1,4 @@
+// Build a standalone Next.js server suitable for packaging in a container.
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {

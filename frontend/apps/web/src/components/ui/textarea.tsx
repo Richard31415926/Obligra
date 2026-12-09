@@ -1,3 +1,4 @@
+// Provide consistent multiline input for notes and decision rationale.
 import { cn } from "@/lib/utils";
 import type { TextareaHTMLAttributes } from "react";
 

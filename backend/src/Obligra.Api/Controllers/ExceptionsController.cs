@@ -93,12 +93,17 @@ public sealed class ExceptionsController(
         var actor = currentUserAccessor.UserId
             ?? throw new UnauthorizedAccessException("Authentication required.");
 
+        if (!currentUserAccessor.Permissions.Contains(PermissionCatalog.ObligationsAssign) &&
+            !await dbContext.Obligations.AnyAsync(x => x.Id == request.ObligationId && x.OwnerUserId == actor &&
+                x.DeletedAt == null, cancellationToken))
+            return Forbid();
         var exception = await workflowService.CreateExceptionRequestAsync(request, actor, cancellationToken);
         return CreatedAtAction(nameof(GetRequests), new { id = exception.Id }, new { exception.Id });
     }
 
     [HttpPost("{id:guid}/review")]
     [Authorize(Policy = PermissionCatalog.ExceptionsReview)]
+    // Decision handling belongs to the workflow service, including any due-date changes.
     public async Task<IActionResult> ReviewException(
         Guid id,
         [FromBody] ReviewExceptionRequest request,
@@ -107,6 +112,8 @@ public sealed class ExceptionsController(
         var actor = currentUserAccessor.UserId
             ?? throw new UnauthorizedAccessException("Authentication required.");
 
+        if (await dbContext.ExceptionRequests.AnyAsync(x => x.Id == id && x.RequestedByUserId == actor, cancellationToken))
+            return Forbid();
         await workflowService.ReviewExceptionRequestAsync(id, request, actor, cancellationToken);
         return NoContent();
     }

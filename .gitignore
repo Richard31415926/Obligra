@@ -1,3 +1,4 @@
+# Keep local configuration, dependencies and generated output out of source control.
 # OS
 .DS_Store
 Thumbs.db

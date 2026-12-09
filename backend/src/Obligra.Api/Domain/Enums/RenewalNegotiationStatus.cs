@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Represent negotiation progress independently of the notice deadline.
 public enum RenewalNegotiationStatus
 {
     NotStarted = 1,

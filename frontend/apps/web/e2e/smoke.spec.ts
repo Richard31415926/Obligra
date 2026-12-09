@@ -1,3 +1,4 @@
+// Exercise important role-based workflows through user-facing browser interactions.
 import { expect, test, type Page } from "@playwright/test";
 
 async function login(page: Page, email: string, password: string) {

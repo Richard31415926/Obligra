@@ -9,6 +9,7 @@ using Obligra.Api.Services.Workflows;
 
 namespace Obligra.Api.Tests.Unit;
 
+// Exercise server-side workflow rules without depending on the browser.
 public sealed class ObligationWorkflowTests
 {
     [Fact]

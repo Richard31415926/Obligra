@@ -1,4 +1,5 @@
 "use client";
+// Present the current user's operational alerts and read-state controls.
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Auth;
 
+// Return the caller's account and access information without issuing new tokens.
 public sealed class UserProfileResponse
 {
     public required Guid Id { get; init; }

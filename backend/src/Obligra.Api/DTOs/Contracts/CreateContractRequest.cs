@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Contracts;
 
+// Define the input needed to create a contract record before activation.
 public sealed class CreateContractRequest
 {
     public string Title { get; set; } = string.Empty;

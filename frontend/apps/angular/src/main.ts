@@ -1,3 +1,4 @@
+// Bootstrap the Angular application with its central provider configuration.
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';

@@ -7,6 +7,7 @@ using Obligra.Api.Services.Risk;
 
 namespace Obligra.Api.Tests.Unit;
 
+// Verify how notice deadlines affect the persisted risk signal.
 public sealed class RenewalRiskServiceTests
 {
     [Fact]

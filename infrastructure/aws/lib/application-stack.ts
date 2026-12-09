@@ -23,6 +23,7 @@ export interface ObligraApplicationStackProps extends StackProps {
   foundation: ObligraFoundationStack;
 }
 
+// Deploy the containerized API and Angular site on top of the foundation stack.
 export class ObligraApplicationStack extends Stack {
   constructor(scope: Construct, id: string, props: ObligraApplicationStackProps) {
     super(scope, id, props);
@@ -34,6 +35,7 @@ export class ObligraApplicationStack extends Stack {
       cpu: 512,
       memoryLimitMiB: 1024,
     });
+    // Grant the task the queue operations it uses instead of handing it general SQS access.
     props.foundation.eventQueue.grantSendMessages(task.taskRole);
     props.foundation.eventQueue.grant(task.taskRole, 'sqs:GetQueueAttributes');
     task.taskRole.addToPrincipalPolicy(new iam.PolicyStatement({
@@ -64,6 +66,7 @@ export class ObligraApplicationStack extends Stack {
         Seed__RunOnStartup: props.stageName === 'prod' ? 'false' : 'true',
         Cors__AllowedOrigins__0: 'https://placeholder.invalid',
       },
+      // Resolve runtime credentials from Secrets Manager instead of embedding their values in the task definition.
       secrets: {
         DB_USERNAME: ecs.Secret.fromSecretsManager(props.foundation.database.secret!, 'username'),
         DB_PASSWORD: ecs.Secret.fromSecretsManager(props.foundation.database.secret!, 'password'),
@@ -102,6 +105,7 @@ export class ObligraApplicationStack extends Stack {
       securityGroup: props.foundation.loadBalancerSecurityGroup,
       vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
     });
+    // Reject requests by default; the API target rule below requires the expected origin header.
     const listener = loadBalancer.addListener('HttpListener', {
       port: 80,
       defaultAction: elbv2.ListenerAction.fixedResponse(403, { contentType: 'application/json', messageBody: '{"error":"CloudFront origin access required"}' }),
@@ -123,6 +127,7 @@ export class ObligraApplicationStack extends Stack {
       connectionAttempts: 3,
       connectionTimeout: Duration.seconds(10),
     });
+    // Rewrite frontend route URLs to the SPA entry point, but leave API, health and asset requests alone.
     const spaRewrite = new cloudfront.Function(this, 'SpaRewrite', {
       code: cloudfront.FunctionCode.fromInline(`function handler(event) {
   var request = event.request;
@@ -140,6 +145,7 @@ export class ObligraApplicationStack extends Stack {
       autoDeleteObjects: !isProduction,
       removalPolicy: isProduction ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
     });
+    // Give the client one HTTPS origin for static assets and API requests.
     const distribution = new cloudfront.Distribution(this, 'Distribution', {
       defaultRootObject: 'index.html',
       defaultBehavior: {
@@ -149,6 +155,7 @@ export class ObligraApplicationStack extends Stack {
         functionAssociations: [{ function: spaRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
       },
       additionalBehaviors: {
+        // Route API calls separately and disable caching so authenticated responses are not shared.
         '/api/*': {
           origin: apiOrigin,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,

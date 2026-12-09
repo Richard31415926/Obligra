@@ -1,3 +1,4 @@
+{{/* Scale API replicas using the metrics configured for this release. */ -}}
 {{- if .Values.api.autoscaling.enabled }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

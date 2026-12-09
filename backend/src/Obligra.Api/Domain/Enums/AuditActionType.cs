@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Classify audit events by the action performed, not by the resource type.
 public enum AuditActionType
 {
     Create = 1,

@@ -1,3 +1,4 @@
+# Add local messaging dependencies separately from the base development stack.
 services:
   servicebus-emulator:
     image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest

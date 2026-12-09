@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Persist delivery attempts and worker leases alongside the integration event.
 public sealed class OutboxMessage : EntityBase
 {
     public string EventType { get; set; } = string.Empty;

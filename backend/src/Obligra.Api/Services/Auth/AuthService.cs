@@ -24,6 +24,7 @@ public sealed class AuthService(
         string ipAddress,
         CancellationToken cancellationToken)
     {
+        // Match sign-in against the canonical email rather than treating whitespace or casing as a separate account.
         var email = request.Email.Trim().ToLowerInvariant();
         var user = await dbContext.Users
             .Include(x => x.UserRoles)
@@ -31,6 +32,7 @@ public sealed class AuthService(
             .SingleOrDefaultAsync(x => x.Email == email && x.DeletedAt == null, cancellationToken)
             ?? throw new UnauthorizedAccessException("Invalid email or password.");
 
+        // Use the same failure for inactive accounts and incorrect passwords.
         if (!user.IsActive || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
         {
             throw new UnauthorizedAccessException("Invalid email or password.");
@@ -58,6 +60,7 @@ public sealed class AuthService(
         string ipAddress,
         CancellationToken cancellationToken)
     {
+        // Look up a refresh token by digest rather than storing its bearer value.
         var tokenHash = HashToken(request.RefreshToken);
 
         var storedToken = await dbContext.RefreshTokens
@@ -67,13 +70,16 @@ public sealed class AuthService(
             .SingleOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken)
             ?? throw new UnauthorizedAccessException("Invalid refresh token.");
 
+        // A refresh token alone is not enough once its account is disabled or deleted.
         if (!storedToken.IsActive || !storedToken.User.IsActive || storedToken.User.DeletedAt is not null)
         {
             throw new UnauthorizedAccessException("Refresh token has expired or was revoked.");
         }
 
+        // Rotate refresh tokens by revoking the previous token and linking it to its replacement.
         storedToken.RevokedAt = DateTimeOffset.UtcNow;
 
+        // Resolve the current permissions again instead of copying the claims from the old access token.
         var permissions = await ResolvePermissionsAsync(storedToken.UserId, cancellationToken);
         var authResponse = BuildTokens(storedToken.User, permissions, ipAddress);
         storedToken.ReplacedByTokenHash = HashToken(authResponse.RefreshToken);
@@ -107,6 +113,7 @@ public sealed class AuthService(
         var storedToken = await dbContext.RefreshTokens
             .SingleOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken);
 
+        // Keep logout idempotent when the token has already been removed or was never stored.
         if (storedToken is null)
         {
             return;
@@ -118,6 +125,7 @@ public sealed class AuthService(
 
     private async Task<string[]> ResolvePermissionsAsync(Guid userId, CancellationToken cancellationToken)
     {
+        // Flatten the role-to-permission joins and remove duplicates when multiple roles grant the same capability.
         var permissions = await dbContext.UserRoles
             .Where(x => x.UserId == userId)
             .SelectMany(x => x.Role.RolePermissions.Select(rp => rp.Permission.Code))
@@ -145,6 +153,7 @@ public sealed class AuthService(
         claims.AddRange(roleNames.Select(role => new Claim(ClaimTypes.Role, role)));
         claims.AddRange(permissions.Select(permission => new Claim("permission", permission)));
 
+        // The API signs access tokens with server-side material; the browser receives the token, not the signing key.
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.SigningKey));
         var signingCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
@@ -156,6 +165,7 @@ public sealed class AuthService(
             expires: accessExpiry.UtcDateTime,
             signingCredentials: signingCredentials);
 
+        // Access tokens carry signed claims; refresh tokens are opaque random values.
         var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
@@ -186,6 +196,7 @@ public sealed class AuthService(
 
     private static string HashToken(string token)
     {
+        // Hash high-entropy refresh tokens for lookup; account passwords use the separate BCrypt check.
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
         return Convert.ToHexString(bytes);
     }

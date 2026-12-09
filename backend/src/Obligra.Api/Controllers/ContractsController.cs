@@ -27,6 +27,7 @@ public sealed class ContractsController(
         [FromQuery] ContractListQuery query,
         CancellationToken cancellationToken)
     {
+        // Keep filters in the EF query so PostgreSQL applies them before pagination.
         var contracts = dbContext.Contracts
             .AsNoTracking()
             .Where(x => x.DeletedAt == null)
@@ -88,6 +89,7 @@ public sealed class ContractsController(
         var total = await contracts.CountAsync(cancellationToken);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
+        // Project the list DTO here; the detail route serves the larger contract record.
         var items = await contracts
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
@@ -195,6 +197,7 @@ public sealed class ContractsController(
             Status = contract.Status,
             RiskTier = contract.RiskTier,
             CounterpartyName = contract.Counterparty.Name,
+            OwnerUserId = contract.OwnerUserId,
             GoverningRegion = contract.GoverningRegion,
             EffectiveDate = contract.EffectiveDate,
             ExpirationDate = contract.ExpirationDate,
@@ -268,6 +271,11 @@ public sealed class ContractsController(
         [FromBody] CreateContractRequest request,
         CancellationToken cancellationToken)
     {
+        if (!await dbContext.Counterparties.AnyAsync(x => x.Id == request.CounterpartyId && x.DeletedAt == null, cancellationToken) ||
+            !await dbContext.Users.AnyAsync(x => x.Id == request.OwnerUserId && x.IsActive && x.DeletedAt == null, cancellationToken))
+            return BadRequest(new { title = "Select an existing counterparty and active owner." });
+        if (await dbContext.Contracts.AnyAsync(x => x.ContractNumber == request.ContractNumber, cancellationToken))
+            return Conflict(new { title = "This contract number already exists." });
         var contract = new Contract
         {
             Title = request.Title,
@@ -337,6 +345,12 @@ public sealed class ContractsController(
             return NotFound();
         }
 
+        if (contract.Status != ContractStatus.Active && request.Status == ContractStatus.Active)
+            return BadRequest(new { title = "Use the activation workflow to activate a contract." });
+        if (request.EffectiveDate >= request.ExpirationDate || string.IsNullOrWhiteSpace(request.Title) ||
+            !await dbContext.Users.AnyAsync(x => x.Id == request.OwnerUserId && x.IsActive, cancellationToken))
+            return BadRequest(new { title = "A title, valid date range and active owner are required." });
+
         contract.Title = request.Title;
         contract.Status = request.Status;
         contract.RiskTier = request.RiskTier;
@@ -393,6 +407,8 @@ public sealed class ContractsController(
 
     private static string Escape(string value)
     {
+        if (value.TrimStart().FirstOrDefault() is '=' or '+' or '-' or '@')
+            value = "'" + value;
         var escaped = value.Replace("\"", "\"\"");
         return $"\"{escaped}\"";
     }

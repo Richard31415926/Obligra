@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Keep ownership changes as historical records rather than storing only the current owner.
 public sealed class ObligationAssignment : EntityBase
 {
     public Guid ObligationId { get; set; }

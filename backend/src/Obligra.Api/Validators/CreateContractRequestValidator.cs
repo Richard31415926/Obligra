@@ -3,6 +3,7 @@ using Obligra.Api.DTOs.Contracts;
 
 namespace Obligra.Api.Validators;
 
+// Reject incomplete contract input before it reaches persistence.
 public sealed class CreateContractRequestValidator : AbstractValidator<CreateContractRequest>
 {
     public CreateContractRequestValidator()

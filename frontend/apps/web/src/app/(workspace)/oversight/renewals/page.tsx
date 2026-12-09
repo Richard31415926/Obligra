@@ -1,4 +1,5 @@
 "use client";
+// Present renewal exposure and negotiation state for management review.
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

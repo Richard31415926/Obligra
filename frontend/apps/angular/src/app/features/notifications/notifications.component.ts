@@ -5,6 +5,7 @@ import { ApiService } from '../../core/services/api.service';
 import { StatusPillComponent } from '../../shared/status-pill.component';
 
 @Component({ selector: 'app-notifications', imports: [DatePipe, StatusPillComponent], templateUrl: './notifications.component.html', styleUrl: './notifications.component.scss', changeDetection: ChangeDetectionStrategy.OnPush })
+// Use server-backed read state so notification changes survive a reload.
 export class NotificationsComponent {
   readonly result=signal<PagedResponse<NotificationItem>|null>(null); readonly error=signal(''); readonly loading=signal(true);
   constructor(private readonly api:ApiService){this.load()}

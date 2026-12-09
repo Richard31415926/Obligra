@@ -1,3 +1,4 @@
+{{/* Preserve a minimum number of API pods during voluntary disruption. */ -}}
 {{- if .Values.podDisruptionBudget.enabled }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget

@@ -1,4 +1,5 @@
 "use client";
+// Give execution users a consistent frame and navigation across their workspace.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";

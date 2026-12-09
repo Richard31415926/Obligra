@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Track the notice deadline and negotiation state separately from contract expiration.
 public sealed class RenewalRecord : EntityBase
 {
     public Guid ContractId { get; set; }

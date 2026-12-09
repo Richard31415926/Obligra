@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Evidence;
 
+// Link evidence metadata to an obligation and optionally its current occurrence.
 public sealed class SubmitEvidenceRequest
 {
     public Guid ObligationId { get; set; }

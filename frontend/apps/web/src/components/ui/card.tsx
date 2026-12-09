@@ -1,3 +1,4 @@
+// Share predictable layout slots for panel headers, bodies and footers.
 import { cn } from "@/lib/utils";
 import type { PropsWithChildren } from "react";
 

@@ -1,3 +1,4 @@
+// Proxy browser API requests to the configured backend on the same web origin.
 import type { NextRequest } from "next/server";
 
 const API_INTERNAL_BASE_URL =
@@ -9,6 +10,7 @@ function buildTargetUrl(path: string[], search: string) {
   const base = API_INTERNAL_BASE_URL.endsWith("/")
     ? API_INTERNAL_BASE_URL
     : `${API_INTERNAL_BASE_URL}/`;
+  // Forward the original filter query with the resolved API path.
   const url = new URL(`api/${path.join("/")}`, base);
   url.search = search;
   return url;
@@ -22,6 +24,7 @@ async function proxyRequest(
   const targetUrl = buildTargetUrl(path, request.nextUrl.search);
   const headers = new Headers(request.headers);
 
+  // Let the upstream request use the destination host and recalculate its own payload length.
   headers.delete("host");
   headers.delete("content-length");
 
@@ -34,6 +37,7 @@ async function proxyRequest(
       redirect: "manual",
     });
 
+    // Keep the upstream response body and status rather than converting every result to JSON.
     return new Response(upstreamResponse.body, {
       status: upstreamResponse.status,
       headers: upstreamResponse.headers,
@@ -49,6 +53,7 @@ async function proxyRequest(
   }
 }
 
+// Avoid statically rendering a proxy whose response depends on a caller's request.
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {

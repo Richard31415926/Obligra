@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ContractDetail } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
+import { AuthSessionService } from '../../core/services/auth-session.service';
 import { StatusPillComponent } from '../../shared/status-pill.component';
 
 @Component({
@@ -12,12 +13,13 @@ import { StatusPillComponent } from '../../shared/status-pill.component';
   styleUrl: './contract-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+// Show the contract and its related operational records from the detail endpoint.
 export class ContractDetailComponent {
   readonly contract = signal<ContractDetail | null>(null);
   readonly error = signal('');
   private readonly id: string;
 
-  constructor(route: ActivatedRoute, private readonly api: ApiService) {
+  constructor(route: ActivatedRoute, private readonly api: ApiService, readonly session: AuthSessionService) {
     this.id = route.snapshot.paramMap.get('id') ?? '';
     this.load();
   }

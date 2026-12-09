@@ -1,3 +1,4 @@
+// Share accessible table elements and styling across record lists.
 import { cn } from "@/lib/utils";
 import type { PropsWithChildren } from "react";
 

@@ -95,7 +95,7 @@ public sealed class AdminController(
     }
 
     [HttpPost("tasks/refresh-risk")]
-    [Authorize(Policy = PermissionCatalog.DashboardRead)]
+    [Authorize(Policy = PermissionCatalog.FeatureFlagsWrite)]
     public async Task<ActionResult<object>> RefreshRisk(CancellationToken cancellationToken)
     {
         var count = await renewalRiskService.RefreshRenewalRiskFlagsAsync(cancellationToken);
@@ -110,6 +110,7 @@ public sealed class AdminController(
         return Ok(roles);
     }
 
+    // Expose outbox delivery state for operations without exposing a message payload.
     [HttpGet("operations/outbox")]
     [Authorize(Policy = PermissionCatalog.FeatureFlagsWrite)]
     public async Task<ActionResult<object>> GetOutboxOperations(CancellationToken cancellationToken)

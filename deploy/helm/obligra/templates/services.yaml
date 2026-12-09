@@ -1,3 +1,4 @@
+{{/* Provide stable cluster-local addresses for the API and web pods. */ -}}
 apiVersion: v1
 kind: Service
 metadata:
@@ -31,5 +32,5 @@ spec:
     app.kubernetes.io/component: web
   ports:
     - name: http
-      port: 3000
+      port: 8080
       targetPort: http

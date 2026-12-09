@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Common;
 
+// Share the page number and page size contract across list endpoints.
 public class PagedRequest
 {
     private const int MaxPageSize = 200;

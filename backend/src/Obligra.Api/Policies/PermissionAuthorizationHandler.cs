@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Obligra.Api.Policies;
 
+// Satisfy a policy only when the authenticated principal carries that permission claim.
 public sealed class PermissionAuthorizationHandler : AuthorizationHandler<PermissionRequirement>
 {
     protected override Task HandleRequirementAsync(

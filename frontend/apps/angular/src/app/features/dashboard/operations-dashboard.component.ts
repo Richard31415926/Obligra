@@ -13,6 +13,7 @@ import { StatusPillComponent } from '../../shared/status-pill.component';
   styleUrl: './operations-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+// Present operational work queues separately from the management portfolio view.
 export class OperationsDashboardComponent {
   readonly data = signal<OperationsWorkspace | null>(null);
   readonly error = signal('');

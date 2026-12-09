@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Keep document metadata and its storage reference alongside the contract.
 public sealed class ContractDocument : EntityBase
 {
     public Guid ContractId { get; set; }

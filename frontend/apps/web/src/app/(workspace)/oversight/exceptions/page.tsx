@@ -1,4 +1,5 @@
 "use client";
+// Let managers triage extension and waiver requests in one decision queue.
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

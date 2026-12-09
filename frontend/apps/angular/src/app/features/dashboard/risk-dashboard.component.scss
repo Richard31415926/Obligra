@@ -1,3 +1,4 @@
+/* Lay out dashboard cards and their risk visualizations consistently. */
 .dashboard-hero { align-items: flex-end; border-top: 4px solid var(--blue); box-shadow: none; display: flex; justify-content: space-between; margin-bottom: 1rem; padding: 1.35rem 1.5rem; }
 .dashboard-hero .page-copy { margin-bottom: 0; }
 .metrics { display: grid; gap: .85rem; grid-template-columns: repeat(5, 1fr); }

@@ -1,7 +1,15 @@
+<!-- Group the contract summary with its obligations, renewal context and document history. -->
 <a class="back" routerLink="/contracts">← Contract portfolio</a>
 @if (error()) { <div class="alert">{{ error() }}</div> }
 
 @if (contract(); as contract) {
+  <div class="page-heading">
+    @if (session.hasPermission('contracts.write')) { <a class="button secondary" routerLink="/workflows/edit-contract" [queryParams]="{id: contract.id}">Edit contract</a> }
+    @if (contract.status === 'Draft' || contract.status === 'PendingApproval') {
+      @if (session.hasPermission('obligations.assign')) { <a class="button secondary" routerLink="/workflows/draft-obligation" [queryParams]="{id: contract.id}">Add obligation</a> }
+      @if (session.hasPermission('contracts.activate')) { <a class="button" routerLink="/workflows/activate" [queryParams]="{id: contract.id}">Activate contract</a> }
+    }
+  </div>
   <section class="record-head panel">
     <div class="record-title">
       <div class="eyebrow">{{ contract.contractNumber }} · {{ contract.contractType }}</div>

@@ -1,3 +1,4 @@
+# Keep build output, package caches and the root .env out of Docker build contexts.
 .git
 .github
 **/.DS_Store

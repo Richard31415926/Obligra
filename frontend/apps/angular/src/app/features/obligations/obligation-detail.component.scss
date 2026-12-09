@@ -1,3 +1,4 @@
+/* Separate the current work state from supporting history and comments. */
 @use '../contracts/contract-detail.component.scss';
 .success-message { background: var(--green-soft); border: 1px solid #b4e6ce; border-radius: 8px; color: #0c754b; font-size: .75rem; margin-bottom: 1rem; padding: .75rem; }
 .record-head .eyebrow a { color: inherit; text-decoration: underline; }

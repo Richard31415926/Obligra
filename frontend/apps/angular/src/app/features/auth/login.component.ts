@@ -16,6 +16,7 @@ export class LoginComponent {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly passwordVisible = signal(false);
+  // Start with empty fields. Do not embed hosted account details in the client bundle.
   readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -46,6 +47,7 @@ export class LoginComponent {
       .subscribe({
         next: (response) => {
           this.session.establish(response);
+          // Choose the initial workspace by role; routing does not grant permissions.
           const oversightRoles = ['PLATFORM_ADMIN', 'LEGAL_MANAGER', 'PROCUREMENT_MANAGER', 'REVIEWER'];
           const destination = response.user.roles.some((role) => oversightRoles.includes(role)) ? '/oversight' : '/operations';
           void this.router.navigate([destination]);

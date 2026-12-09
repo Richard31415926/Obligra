@@ -12,6 +12,7 @@ const STORAGE_KEY = 'obligra-angular-auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthSessionService {
+  // Restore the browser session and expose read-only signals to the application shell.
   private readonly sessionState = signal<AuthSession | null>(this.restore());
 
   readonly session = this.sessionState.asReadonly();
@@ -38,10 +39,12 @@ export class AuthSessionService {
     this.sessionState.set(null);
   }
 
+  // The UI uses permissions to display actions; authorization still happens on the server.
   hasPermission(permission: string): boolean {
     return this.user()?.permissions.includes(permission) ?? false;
   }
 
+  // Discard invalid or expired local state instead of booting into a stale session.
   private restore(): AuthSession | null {
     if (typeof localStorage === 'undefined') {
       return null;

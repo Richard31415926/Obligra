@@ -1,3 +1,4 @@
+# Share proxy defaults and load each hosted project's routing configuration.
 {
 	log {
 		output stdout

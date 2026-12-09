@@ -5,6 +5,7 @@ using Obligra.Api.Options;
 
 namespace Obligra.Api.Services.Messaging;
 
+// Adapt persisted integration events to the Service Bus transport.
 public sealed class AzureServiceBusMessagePublisher(
     ServiceBusClient client,
     IOptions<MessagingOptions> options) : IMessageBusPublisher, IAsyncDisposable

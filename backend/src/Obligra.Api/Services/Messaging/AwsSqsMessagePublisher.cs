@@ -6,6 +6,7 @@ using Obligra.Api.Options;
 
 namespace Obligra.Api.Services.Messaging;
 
+// Adapt persisted integration events to the SQS transport.
 public sealed class AwsSqsMessagePublisher(
     IAmazonSQS sqs,
     IOptions<MessagingOptions> options) : IMessageBusPublisher

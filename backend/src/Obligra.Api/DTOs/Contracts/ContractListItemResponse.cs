@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Contracts;
 
+// Keep portfolio rows compact while including obligation counts that help prioritize work.
 public sealed class ContractListItemResponse
 {
     public required Guid Id { get; init; }

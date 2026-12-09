@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Evidence;
 
+// Expose evidence metadata and review state for the review queue.
 public sealed class EvidenceSubmissionResponse
 {
     public required Guid Id { get; init; }

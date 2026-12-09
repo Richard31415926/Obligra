@@ -38,6 +38,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     let cancelled = false;
 
+    // Restore session state after the client mounts, where browser storage is available.
     queueMicrotask(() => {
       if (cancelled) {
         return;
@@ -81,6 +82,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     window.localStorage.removeItem(STORAGE_KEY);
   }, []);
 
+  // Use permission checks to shape the UI, not to replace API authorization.
   const hasPermission = useCallback(
     (permission: string) => {
       if (!state) {

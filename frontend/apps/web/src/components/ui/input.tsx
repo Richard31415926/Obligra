@@ -1,3 +1,4 @@
+// Keep text inputs consistent across filters and forms.
 import { cn } from "@/lib/utils";
 import type { InputHTMLAttributes } from "react";
 

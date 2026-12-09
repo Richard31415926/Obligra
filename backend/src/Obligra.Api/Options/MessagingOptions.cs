@@ -1,5 +1,6 @@
 namespace Obligra.Api.Options;
 
+// Configure transport selection and the outbox worker's batch, lease and retry behavior.
 public sealed class MessagingOptions
 {
     public const string SectionName = "Messaging";

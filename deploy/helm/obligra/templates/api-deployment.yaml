@@ -1,3 +1,4 @@
+{{/* Create API pods with deployment settings and readiness and liveness probes. */ -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:

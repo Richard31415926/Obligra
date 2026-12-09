@@ -99,7 +99,11 @@ SHARED_DEMO_KNOWN_HOSTS=<verified ssh-keyscan output>
 
 Verify the SSH fingerprint through the Lightsail browser terminal before storing `SHARED_DEMO_KNOWN_HOSTS`. Do not disable strict host checking.
 
-New CDK hosts default to browser SSH only. If you explicitly open TCP 22 for deployments from changing networks, keep public-key authentication enabled, password and root login disabled, and security updates active. The public Obligra route lets visitors sign in and browse seeded data without an IP allowlist, but rejects business write requests at the edge. Do not put real contracts or credentials in this seeded demo.
+New CDK hosts default to browser SSH only. If you explicitly open TCP 22 for deployments from changing networks, keep public-key authentication enabled, password and root login disabled, and security updates active. The public Obligra route serves the Angular client and proxies workflow requests; writes require a signed-in account with the appropriate backend permissions. Do not put real contracts or credentials in this seeded demo.
+
+Account creation is invitation-only: an administrator shares a signed, email- and role-bound link expiring after 24 hours. The database unique email constraint makes redemption single-use. Invitation links are never logged by the application and must be sent privately. They cannot issue platform administrator accounts.
+
+The Angular ingress enforces per-source and shared rate limits on API requests, with lower limits for sign-in and invitations. The per-source limits use a client address overwritten by Caddy on the private Docker network. Nginx also caps connection concurrency, body size and request durations. These measures bound application work; they do not guarantee availability under a volumetric attack or replace network-level mitigation.
 
 The public login does not include preset credentials. Provision unique passwords privately for the accounts you want to use. Non-development seeding generates an unpublished, random password per account; it does not use the shared local-development password. Store demo credentials in a password manager and share only the lowest-privilege account needed for a demo.
 

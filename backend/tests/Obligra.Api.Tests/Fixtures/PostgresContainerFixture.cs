@@ -2,6 +2,7 @@ using Testcontainers.PostgreSql;
 
 namespace Obligra.Api.Tests.Fixtures;
 
+// Provide a disposable PostgreSQL instance for tests that exercise real database behavior.
 public sealed class PostgresContainerFixture : IAsyncLifetime
 {
     private readonly string? _externalConnectionString;

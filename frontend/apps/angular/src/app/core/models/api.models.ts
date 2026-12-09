@@ -1,3 +1,4 @@
+// Mirror the API response shapes used by the Angular client.
 export type ContractStatus = 'Draft' | 'PendingApproval' | 'Active' | 'Suspended' | 'Expired' | 'Terminated' | 'Archived';
 export type RiskTier = 'Low' | 'Medium' | 'High' | 'Critical';
 export type ObligationStatus = 'Draft' | 'Active' | 'InProgress' | 'AwaitingEvidence' | 'UnderReview' | 'Satisfied' | 'Overdue' | 'AtRisk' | 'Breached' | 'Waived' | 'Closed';
@@ -44,6 +45,7 @@ export interface ContractListItem {
 }
 
 export interface ContractDetail {
+  ownerUserId: string;
   id: string;
   contractNumber: string;
   title: string;
@@ -67,6 +69,19 @@ export interface ContractDetail {
   obligations: { id: string; title: string; status: ObligationStatus; dueDate?: string; ownerName: string }[];
   serviceCreditEvents: { id: string; eventDate: string; amount: number; isBreachExposure: boolean; severity: string; description: string }[];
 }
+
+export interface AuditItem {
+  id: string;
+  actorName: string;
+  actionType: string;
+  targetResourceType: string;
+  targetResourceId: string;
+  occurredAt: string;
+  correlationId: string;
+}
+
+export interface RecordOption { id: string; name: string }
+export interface WorkflowCatalog { owners: RecordOption[]; counterparties: RecordOption[] }
 
 export interface ObligationListItem {
   id: string;

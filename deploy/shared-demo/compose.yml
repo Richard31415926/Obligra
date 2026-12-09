@@ -24,6 +24,7 @@ services:
       Jwt__Issuer: obligra-shared-demo
       Jwt__Audience: obligra-angular
       Jwt__SigningKey: ${JWT_SIGNING_KEY}
+    # The API can reach the database network without publishing its own port.
     networks:
       - app
       - data
@@ -41,9 +42,12 @@ services:
       start_period: 90s
       retries: 10
 
+  # The frontend is the only app container that joins the shared ingress network.
   web:
     image: ${WEB_IMAGE}
     restart: unless-stopped
+    environment:
+      OBLIGRA_TRUST_CADDY: "true"
     depends_on:
       api:
         condition: service_healthy

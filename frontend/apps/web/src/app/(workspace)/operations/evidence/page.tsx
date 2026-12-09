@@ -1,4 +1,5 @@
 "use client";
+// Surface submission and review context in the execution workspace.
 
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";

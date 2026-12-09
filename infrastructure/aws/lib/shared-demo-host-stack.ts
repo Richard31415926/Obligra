@@ -16,6 +16,7 @@ export interface SharedDemoHostStackProps extends StackProps {
   enableAutomaticSnapshots?: boolean;
 }
 
+// Provide a lower-cost single-host option without deploying the managed production stack.
 export class SharedDemoHostStack extends Stack {
   constructor(scope: Construct, id: string, props: SharedDemoHostStackProps) {
     super(scope, id, props);

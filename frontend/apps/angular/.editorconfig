@@ -1,3 +1,4 @@
+# Keep whitespace conventions consistent for Angular sources.
 # Editor configuration, see https://editorconfig.org
 root = true
 

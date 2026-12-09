@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Wire the AWS reference stacks together for the selected deployment stage.
 import 'source-map-support/register.js';
 import { App } from 'aws-cdk-lib';
 import { ObligraApplicationStack } from '../lib/application-stack.js';

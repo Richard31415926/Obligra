@@ -27,6 +27,7 @@ JSON
 systemctl enable --now docker
 systemctl restart docker
 
+# Provide a small swap buffer for a shared host under transient memory pressure.
 if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
   fallocate -l 2G /swapfile
   chmod 600 /swapfile
@@ -65,6 +66,7 @@ chown root:docker /opt/portfolio/platform.compose.yml /opt/portfolio/Caddyfile /
 chmod 0640 /opt/portfolio/platform.compose.yml /opt/portfolio/Caddyfile
 chmod 0750 /opt/portfolio/bin/*
 
+# Preserve the shared database and Redis credentials across bootstrap retries.
 if [[ ! -s /opt/portfolio/secrets/platform.env ]]; then
   umask 077
   cat > /opt/portfolio/secrets/platform.env <<EOF

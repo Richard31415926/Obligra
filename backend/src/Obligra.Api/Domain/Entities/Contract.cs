@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// The contract anchors obligations, renewal records and service-credit exposure.
 public sealed class Contract : EntityBase
 {
     public string Title { get; set; } = string.Empty;

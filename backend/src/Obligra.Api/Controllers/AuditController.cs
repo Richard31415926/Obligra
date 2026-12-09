@@ -13,6 +13,7 @@ namespace Obligra.Api.Controllers;
 [Authorize(Policy = PermissionCatalog.AuditRead)]
 public sealed class AuditController(ObligraDbContext dbContext) : ControllerBase
 {
+    // Filter and page the resource history without changing the original audit events.
     [HttpGet]
     public async Task<ActionResult<PagedResponse<AuditLogResponse>>> GetAuditLogs(
         [FromQuery] AuditLogQuery query,

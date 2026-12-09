@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Represent the many-to-many link between contracts and portfolio labels.
 public sealed class ContractTag
 {
     public Guid ContractId { get; set; }

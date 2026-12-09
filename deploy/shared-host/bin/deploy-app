@@ -34,6 +34,7 @@ set -a
 # shellcheck disable=SC1090
 source "$platform_env"
 
+# Generate runtime secrets once per app so redeployments can reuse its existing database and sessions.
 if [[ ! -s "$runtime_env" ]]; then
   db_identifier="${slug//-/_}"
   umask 077
@@ -53,6 +54,7 @@ source "$runtime_env"
 source "$release_env"
 set +a
 
+# Static projects can skip provisioning; database-backed projects wait for PostgreSQL before creating app resources.
 if [[ "${APP_DATABASE_ENABLED:-true}" == "true" ]]; then
   for attempt in {1..30}; do
     if docker exec portfolio-postgres pg_isready -U "$POSTGRES_ADMIN_USER" -d postgres >/dev/null 2>&1; then
@@ -82,13 +84,16 @@ SELECT format('GRANT ALL PRIVILEGES ON DATABASE %I TO %I', :'app_db', :'app_user
 SQL
 fi
 
+# Scope the rollout to this app so the other projects on the host stay running.
 compose=(docker compose --project-name "$slug" --env-file "$runtime_env" --env-file "$release_env" -f "$compose_file")
 "${compose[@]}" config --quiet
 if [[ "${SKIP_IMAGE_PULL:-false}" != "true" ]]; then
   "${compose[@]}" pull
 fi
+# Wait for the app health checks before reloading the proxy configuration.
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 180
 
+# Validate routes before reloading the shared reverse proxy.
 docker exec portfolio-caddy caddy validate --config /etc/caddy/Caddyfile
 docker exec portfolio-caddy caddy reload --config /etc/caddy/Caddyfile
 docker image prune --all --force --filter "until=168h" >/dev/null

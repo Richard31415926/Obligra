@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Enums;
 
+// Classify operational alerts independently from their read state.
 public enum NotificationType
 {
     DueSoon = 1,

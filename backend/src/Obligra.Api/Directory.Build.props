@@ -1,3 +1,4 @@
+<!-- Apply shared compiler and analysis settings to the API build. -->
 <Project>
   <PropertyGroup>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

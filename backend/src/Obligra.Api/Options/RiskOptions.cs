@@ -1,5 +1,6 @@
 namespace Obligra.Api.Options;
 
+// Define the timing horizons used to surface upcoming work and renewal pressure.
 public sealed class RiskOptions
 {
     public const string SectionName = "Risk";

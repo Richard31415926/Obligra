@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Reference the submitted evidence and its current review state.
 public sealed class EvidenceSubmission : EntityBase
 {
     public Guid ObligationId { get; set; }

@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/workspace/empty-state";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 
+// Keep obligation filters separate from the data returned for the current server page.
 export default function OperationsObligationsPage() {
   const { state } = useAuth();
   const [searchInput, setSearchInput] = useState("");

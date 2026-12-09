@@ -1,6 +1,7 @@
+{{/* Report service endpoints after Helm installs or updates this release. */ -}}
 Obligra has been installed as release {{ .Release.Name }}.
 
-Web service: {{ include "obligra.fullname" . }}-web:3000
+Web service: {{ include "obligra.fullname" . }}-web:8080
 API service: {{ include "obligra.fullname" . }}-api:8080
 {{- if .Values.gateway.enabled }}
 Gateway host: http://{{ .Values.gateway.host }}

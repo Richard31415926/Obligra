@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Obligations;
 
+// Return the few fields needed to prioritize work in a dense obligation table.
 public sealed class ObligationListItemResponse
 {
     public required Guid Id { get; init; }

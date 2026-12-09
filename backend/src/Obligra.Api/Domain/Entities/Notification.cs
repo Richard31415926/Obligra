@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Persist a per-user alert and its read state.
 public sealed class Notification : EntityBase
 {
     public Guid UserId { get; set; }

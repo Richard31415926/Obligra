@@ -1,6 +1,10 @@
+<!-- Show filter controls and server-paged records in the same workspace. -->
 <div class="page-heading">
   <div><div class="eyebrow">Contract portfolio</div><h1 class="page-title">Contracts</h1><p class="page-copy">Search and govern active agreements, ownership, renewal dates and obligation exposure.</p></div>
   <div class="portfolio-stat panel"><span>PORTFOLIO RECORDS</span><strong>{{ result()?.totalCount ?? '—' }}</strong></div>
+  <div><button class="button secondary" type="button" (click)="exportCsv()">Export CSV</button>
+    @if (session.hasPermission('contracts.write')) { <a class="button" routerLink="/workflows/new-contract">Create draft</a> }
+  </div>
 </div>
 
 <section class="filter-bar panel">

@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Admin;
 
+// Return account and role metadata for administration, never a password hash.
 public sealed class UserAdminResponse
 {
     public required Guid Id { get; init; }

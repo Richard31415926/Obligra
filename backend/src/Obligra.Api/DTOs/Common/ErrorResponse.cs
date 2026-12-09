@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Common;
 
+// Keep errors machine-readable and provide a trace ID for log correlation.
 public sealed class ErrorResponse
 {
     public required string Type { get; init; }

@@ -1,3 +1,4 @@
+# Build the standalone Next.js app in stages and copy the runtime output into the final image.
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY frontend/apps/web/package*.json ./

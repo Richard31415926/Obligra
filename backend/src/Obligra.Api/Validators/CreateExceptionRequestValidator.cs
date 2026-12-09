@@ -4,6 +4,7 @@ using Obligra.Api.DTOs.Exceptions;
 
 namespace Obligra.Api.Validators;
 
+// Reject malformed exception requests before evaluating any operational impact.
 public sealed class CreateExceptionRequestValidator : AbstractValidator<CreateExceptionRequest>
 {
     public CreateExceptionRequestValidator()

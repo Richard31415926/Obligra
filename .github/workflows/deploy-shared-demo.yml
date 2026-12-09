@@ -1,3 +1,4 @@
+# Build and publish an app release to the shared demo host when deployment is enabled.
 name: Deploy Shared Demo
 
 on:

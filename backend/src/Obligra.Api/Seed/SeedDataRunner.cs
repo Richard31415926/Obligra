@@ -92,6 +92,7 @@ public static class SeedDataRunner
             dbContext.RolePermissions.AddRange(rolePermissions);
         }
 
+        // Only Development uses the fixture password; other environments seed random passwords.
         string SeedPasswordHash() => BCrypt.Net.BCrypt.HashPassword(
             development ? DemoPassword : Convert.ToHexString(RandomNumberGenerator.GetBytes(24)));
 

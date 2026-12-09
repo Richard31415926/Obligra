@@ -36,6 +36,7 @@ const laneSignals = [
 
 const queueCardClass = "rounded-xl border border-border bg-slate-50 p-4";
 
+// Focus the execution workspace on actionable due work rather than on portfolio aggregates.
 export default function OperationsHomePage() {
   const { state } = useAuth();
 

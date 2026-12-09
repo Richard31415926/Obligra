@@ -1,5 +1,6 @@
 namespace Obligra.Api.Domain.Entities;
 
+// Identify a party and its role on the contract.
 public sealed class ContractParty : EntityBase
 {
     public Guid ContractId { get; set; }

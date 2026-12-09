@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Notifications;
 
+// Include the linked resource so the client can navigate from an alert to its source.
 public sealed class NotificationResponse
 {
     public required Guid Id { get; init; }

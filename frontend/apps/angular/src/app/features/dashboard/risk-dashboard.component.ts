@@ -14,6 +14,7 @@ import { MetricCardComponent } from '../../shared/metric-card.component';
 export class RiskDashboardComponent {
   readonly data = signal<ManagementDashboard | null>(null);
   readonly error = signal('');
+  // Normalize chart widths against a nonzero maximum, even for an empty dashboard.
   readonly maxCategory = computed(() => Math.max(1, ...(this.data()?.obligationsByCategory.map((item) => item.count) ?? [1])));
   readonly maxOwner = computed(() => Math.max(1, ...(this.data()?.obligationsByOwner.map((item) => item.openCount) ?? [1])));
   readonly exposureTotal = computed(() => this.data()?.counterpartyExposure.reduce((sum, item) => sum + item.serviceCreditExposure, 0) ?? 0);

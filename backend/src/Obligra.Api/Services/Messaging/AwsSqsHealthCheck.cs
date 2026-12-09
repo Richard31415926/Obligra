@@ -6,6 +6,7 @@ using Obligra.Api.Options;
 
 namespace Obligra.Api.Services.Messaging;
 
+// Include the configured SQS queue in the API readiness signal when SQS is selected.
 public sealed class AwsSqsHealthCheck(
     IAmazonSQS sqs,
     IOptions<MessagingOptions> options) : IHealthCheck

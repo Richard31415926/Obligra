@@ -3,6 +3,7 @@ using Obligra.Api.DTOs.Renewals;
 
 namespace Obligra.Api.Validators;
 
+// Validate the renewal update payload at the API boundary.
 public sealed class UpdateRenewalRequestValidator : AbstractValidator<UpdateRenewalRequest>
 {
     public UpdateRenewalRequestValidator()

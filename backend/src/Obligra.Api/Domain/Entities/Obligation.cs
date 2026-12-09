@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.Domain.Entities;
 
+// Describe the ongoing commitment; recurring occurrences are stored separately as cycles.
 public sealed class Obligation : EntityBase
 {
     public Guid ContractId { get; set; }

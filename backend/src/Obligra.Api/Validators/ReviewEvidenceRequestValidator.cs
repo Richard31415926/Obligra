@@ -4,6 +4,7 @@ using Obligra.Api.DTOs.Evidence;
 
 namespace Obligra.Api.Validators;
 
+// Validate the decision payload before the workflow checks the submission's current state.
 public sealed class ReviewEvidenceRequestValidator : AbstractValidator<ReviewEvidenceRequest>
 {
     public ReviewEvidenceRequestValidator()

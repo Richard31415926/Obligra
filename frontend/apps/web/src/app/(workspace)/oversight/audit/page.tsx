@@ -15,6 +15,7 @@ import { api } from "@/lib/api";
 const RESOURCE_TYPES = ["", "Contract", "Obligation", "EvidenceSubmission", "ExceptionRequest", "RenewalRecord", "FeatureFlag", "User"];
 const ACTION_TYPES = ["", "Create", "Update", "Delete", "StatusChange", "Approve", "Reject", "Assign", "Review", "Activate", "Login"];
 
+// Read persisted audit events rather than inferring history from current record values.
 export default function OversightAuditPage() {
   const { state } = useAuth();
 

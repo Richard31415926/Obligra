@@ -1,3 +1,4 @@
+// Translate machine-readable statuses into compact presentation labels.
 import { Badge } from "@/components/ui/badge";
 import { cn, humanizeEnum } from "@/lib/utils";
 

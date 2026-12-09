@@ -1,4 +1,5 @@
 flowchart LR
+  %% Trace how enterprise roles reach the web UI and backend services.
   subgraph Users[Enterprise Users]
     U1[Platform Admin]
     U2[Legal / Procurement Managers]
@@ -6,10 +7,10 @@ flowchart LR
     U4[Reviewers / Auditors]
   end
 
-  subgraph Web[Next.js 16 Web App (React + TS)]
+  subgraph Web[Angular Web App (TypeScript)]
     W1[Operations Workspace]
     W2[Management/Oversight Console]
-    W3[TanStack Query + Table]
+    W3[Signals, RxJS + Server-Paged Tables]
     W4[Recharts Risk Visuals]
     W5[JWT Auth Context]
   end

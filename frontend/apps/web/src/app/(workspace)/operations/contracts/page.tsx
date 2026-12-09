@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 import { downloadCsvFile } from "@/lib/utils";
 
+// Drive the contract table from server results rather than filtering a client-side sample.
 export default function OperationsContractsPage() {
   const { state } = useAuth();
   const [searchInput, setSearchInput] = useState("");
@@ -23,6 +24,7 @@ export default function OperationsContractsPage() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
+    // Separate keystrokes from the effective search so rapid typing does not immediately request every intermediate value.
     const handle = window.setTimeout(() => setSearch(searchInput), 300);
     return () => window.clearTimeout(handle);
   }, [searchInput]);
@@ -40,6 +42,7 @@ export default function OperationsContractsPage() {
   }, [page, search, status, riskTier, sortBy, sortDirection]);
 
   const contractsQuery = useQuery({
+    // Use all effective filters, sort options and the page in the cache key.
     queryKey: ["contracts", page, search, status, riskTier, sortBy, sortDirection],
     queryFn: () => api.contracts(state?.token ?? "", params),
     enabled: Boolean(state?.token),
@@ -47,6 +50,7 @@ export default function OperationsContractsPage() {
 
   const exportMutation = useMutation({
     mutationFn: () => {
+      // Reuse the current portfolio filters when asking the API for the CSV export.
       const exportParams = new URLSearchParams(params);
       exportParams.set("page", "1");
       exportParams.set("pageSize", "5000");

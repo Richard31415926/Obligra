@@ -2,6 +2,7 @@ using Obligra.Api.Domain.Enums;
 
 namespace Obligra.Api.DTOs.Evidence;
 
+// Supply a dated trail of decisions without overwriting the current submission status.
 public sealed class EvidenceReviewHistoryItemResponse
 {
     public required Guid Id { get; init; }

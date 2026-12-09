@@ -1,5 +1,6 @@
 namespace Obligra.Api.DTOs.Common;
 
+// Return portfolio-level metrics, breakdowns and risk signals together.
 public sealed class ManagementDashboardResponse
 {
     public required int UpcomingDueCount { get; init; }
